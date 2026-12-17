@@ -12,6 +12,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Halaman detail anak, grafik pertumbuhan, dan ganti kata sandi
 - Dokumen alur (flowchart), activity diagram, dan ERD dalam format Mermaid
 - Workflow CI untuk `flutter analyze` dan `flutter test`
+- Animasi splash screen (maskot memantul, melambai, berkedip) dan splash native oranye
+  untuk Android, tanpa paket tambahan
+- Animasi masuk tiap slide onboarding: maskot menyapa, kartu dan teks muncul bertahap
 
 ### Diubah
 

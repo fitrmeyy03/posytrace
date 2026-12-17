@@ -8,31 +8,27 @@ diletakkan di mana.
 
 ```
 lib/
-├── main.dart
+├── main.dart                  # MaterialApp, rute, AppScope
+├── bootstrap.dart             # memilih Firebase, emulator, atau Mode contoh
+├── firebase_options.dart      # dibuat ulang oleh `flutterfire configure`
 ├── core/
-│   ├── constants/
-│   │   └── app_colors.dart
-│   ├── data/
-│   │   └── demo_data.dart
-│   ├── models/
-│   │   ├── child_profile.dart
-│   │   ├── growth_status.dart
-│   │   └── user_role.dart
+│   ├── constants/app_colors.dart
+│   ├── gizi/
+│   │   ├── who_tables.dart    # tabel LMS WHO (BB/U, TB/U, BB/TB)
+│   │   └── status_gizi.dart   # Z-score dan label Permenkes 2/2020
 │   ├── theme/
-│   │   ├── app_theme.dart
-│   │   ├── app_spacing.dart
-│   │   └── app_layout.dart
-│   └── widgets/
-│       ├── app_widgets.dart
-│       ├── app_mascot.dart
-│       └── brand_logo.dart
+│   └── widgets/               # widget dipakai ulang, termasuk grafik garis
+├── data/
+│   ├── models.dart            # Pengguna, Balita, Kunjungan, Jadwal, Artikel, Notifikasi
+│   ├── backend.dart           # antarmuka Backend + DataPosyandu
+│   ├── firebase_backend.dart  # Firebase Auth, Firestore, Functions
+│   ├── demo_backend.dart      # Mode contoh (data di HP, tanpa internet)
+│   ├── app_state.dart         # status aplikasi (ChangeNotifier) dan aturan bisnis
+│   ├── pengingat*.dart        # notifikasi lokal dan pengingat H-1
+│   └── tanggal.dart           # format tanggal Indonesia
 └── features/
-    ├── auth/presentation/pages/
-    ├── onboarding/presentation/pages/
-    ├── parent/presentation/pages/
-    ├── kader/presentation/pages/
-    ├── midwife/presentation/pages/
-    └── shared/presentation/pages/
+    ├── auth/  onboarding/  parent/  kader/  midwife/
+    └── shared/presentation/   # halaman & widget lintas peran
 ```
 
 ## Aturan penempatan
@@ -50,9 +46,9 @@ profil, notifikasi, grafik pertumbuhan, detail anak, dan ganti kata sandi dipaka
 orang tua, kader, maupun bidan. Halaman yang hanya dipakai satu peran tetap di dalam
 folder peran tersebut.
 
-**Model selalu di `core/models/`.** Kalau suatu model hanya dipakai satu fitur dan
-ukurannya besar, model itu boleh pindah ke `features/<nama>/domain/models/`. Untuk
-kondisi sekarang, semua model masih dipakai lintas peran sehingga berada di `core/`.
+**Data lewat `data/`.** Halaman membaca data dari `AppState` (`context.app`) dan tidak
+memanggil Firebase langsung. `AppState` memakai `Backend`, yang diisi `FirebaseBackend`
+atau `DemoBackend`, sehingga semua halaman bisa diuji tanpa Firebase.
 
 ## Konvensi penamaan
 
@@ -60,20 +56,12 @@ kondisi sekarang, semua model masih dipakai lintas peran sehingga berada di `cor
 | --- | --- | --- |
 | Halaman | `<nama>_page.dart` | `record_visit_page.dart` |
 | Widget yang dipakai ulang | `<nama>.dart` di `core/widgets/` | `app_mascot.dart` |
-| Model | `<nama>.dart`, kelas tanpa akhiran | `growth_status.dart` |
 | Shell navigasi | `<peran>_main_shell.dart` | `kader_main_shell.dart` |
 
 Impor antar folder memakai jalur relatif, mengikuti gaya yang sudah ada di kode.
 
 ## Yang sengaja belum ada
 
-Struktur ini tidak memakai `repository`, `usecase`, `bloc`, atau `provider`, karena
-aplikasi belum memiliki backend dan seluruh data masih statis. Lapis-lapis itu baru
-layak ditambahkan saat sumber data nyata sudah ada, supaya tidak menjadi lapisan kosong
-yang hanya menambah file.
-
-## Data sementara
-
-`core/data/demo_data.dart` dan konstanta profil anak di `core/models/child_profile.dart`
-adalah pengganti backend. Saat integrasi API dimulai, keduanya digantikan oleh lapis data
-per fitur, dan halaman tidak lagi mengimpor `demo_data.dart` secara langsung.
+Struktur ini tidak memakai `repository`, `usecase`, atau `bloc`. Satu `AppState` dengan
+`ChangeNotifier` cukup untuk satu Posyandu dan tiga peran. Backend Firebase dijelaskan di
+[backend.md](backend.md).

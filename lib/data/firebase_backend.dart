@@ -11,6 +11,17 @@ import 'models.dart';
 /// Wilayah Cloud Functions (Jakarta).
 const wilayahFungsi = 'asia-southeast2';
 
+/// Diisi saat aplikasi diarahkan ke Firebase Emulator.
+String? _hostEmulator;
+
+/// Mengarahkan Auth, Firestore dan Functions ke Firebase Emulator.
+Future<void> pakaiEmulator(String host) async {
+  _hostEmulator = host;
+  await FirebaseAuth.instance.useAuthEmulator(host, 9099);
+  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+  FirebaseFunctions.instanceFor(region: wilayahFungsi).useFunctionsEmulator(host, 5001);
+}
+
 /// Akun masuk memakai Firebase Authentication email + kata sandi.
 /// Pengguna cukup mengetik nomor HP; alamat email dibentuk otomatis dari
 /// nomor itu dan tidak pernah dipakai untuk mengirim surel.
@@ -154,6 +165,7 @@ class FirebaseBackend implements Backend {
     final app = Firebase.apps.where((a) => a.name == 'pembuat-akun').firstOrNull ??
         await Firebase.initializeApp(name: 'pembuat-akun', options: Firebase.app().options);
     final auth2 = FirebaseAuth.instanceFor(app: app);
+    if (_hostEmulator != null) await auth2.useAuthEmulator(_hostEmulator!, 9099);
     try {
       final c = await auth2.createUserWithEmailAndPassword(email: emailDariHp(hp), password: sandi);
       final uid = c.user!.uid;

@@ -9,9 +9,13 @@ import '../gizi/status_gizi.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import 'app_widgets.dart';
+import 'sampul_template.dart';
 
-/// Gambar sampul artikel: aset bawaan, gambar pilihan bidan (base64),
-/// atau sampul default sesuai kategori bila kosong.
+export 'sampul_template.dart' show GambarTemplateSampul, TemplateSampul, templateSampul, templateUntuk;
+
+/// Gambar sampul artikel dari template bawaan aplikasi (`asset:<id>`).
+/// Artikel lama yang masih berisi gambar unggahan (base64) tetap tampil;
+/// bila kosong atau rusak, dipakai template pertama kategorinya.
 class SampulArtikel extends StatelessWidget {
   final Artikel artikel;
 
@@ -21,34 +25,19 @@ class SampulArtikel extends StatelessWidget {
 
   const SampulArtikel(this.artikel, {super.key, this.kecil = false, this.fit = BoxFit.cover});
 
-  static String bannerKategori(String kategori) => switch (kategori) {
-        'PMT' => 'assets/images/banner/banner-pmt-1790x840.png',
-        'Stimulasi' => 'assets/images/banner/banner-stimulasi-1790x840.png',
-        'Imunisasi' => 'assets/images/banner/banner-imunisasi.png',
-        _ => 'assets/images/banner/banner-gizi-1790x840.png',
-      };
-
   @override
   Widget build(BuildContext context) {
     final s = artikel.gambarSampul;
-    Widget cadangan() => Image.asset(bannerKategori(artikel.kategori), fit: fit, cacheWidth: kecil ? 200 : 720,
-        errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFF8C48F)));
-    if (s.startsWith('asset:')) {
-      final nama = s.substring(6);
-      final path = kecil
-          ? 'assets/images/banner/artikel/$nama.png'
-          : 'assets/images/banner/${nama.replaceFirst('artikel-', 'banner-')}-1790x840.png';
-      return Image.asset(path, fit: fit, cacheWidth: kecil ? 200 : 720, errorBuilder: (_, _, _) => cadangan());
-    }
-    if (s.isNotEmpty) {
+    Widget template() => GambarTemplateSampul(templateSampul(s, artikel.kategori), kecil: kecil, fit: fit);
+    if (s.isNotEmpty && !s.startsWith('asset:')) {
       try {
         final bytes = base64Decode(s.contains(',') ? s.split(',').last : s);
-        return Image.memory(bytes, fit: fit, cacheWidth: kecil ? 200 : 720, errorBuilder: (_, _, _) => cadangan());
+        return Image.memory(bytes, fit: fit, cacheWidth: kecil ? 200 : 720, errorBuilder: (_, _, _) => template());
       } catch (_) {
-        return cadangan();
+        return template();
       }
     }
-    return cadangan();
+    return template();
   }
 }
 

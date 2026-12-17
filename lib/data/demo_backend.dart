@@ -106,15 +106,15 @@ class DemoBackend implements Backend {
 
     DateTime hari(int n) => hariIni.add(Duration(days: n));
     final artikel = <Artikel>[
-      Artikel(id: 'a1', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'MP-ASI Kaya Protein untuk Cegah Stunting', kategori: 'Gizi', gambarSampul: 'asset:artikel-gizi', terbit: true, tanggalTerbit: hari(-54), dibuatPada: hari(-55), dibaca: 84,
+      Artikel(id: 'a1', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'MP-ASI Kaya Protein untuk Cegah Stunting', kategori: 'Gizi', gambarSampul: 'asset:gizi-1', terbit: true, tanggalTerbit: hari(-54), dibuatPada: hari(-55), dibaca: 84,
           isi: 'Mulai usia 6 bulan, ASI saja tidak lagi mencukupi kebutuhan energi dan zat besi anak. MP-ASI yang tepat, terutama yang mengandung protein hewani, membantu mencegah stunting.\n\nSumber protein hewani yang mudah didapat: telur ayam, ikan lele, ikan kembung, ayam dan hati ayam.\n\nBerikan MP-ASI 2 sampai 3 kali sehari ditambah 1 sampai 2 kali makanan selingan, dengan tekstur yang naik bertahap sesuai usia anak.'),
-      Artikel(id: 'a2', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'Menu PMT Lokal: Murah, Bergizi, Disukai Anak', kategori: 'PMT', gambarSampul: 'asset:artikel-pmt', terbit: true, tanggalTerbit: hari(-40), dibuatPada: hari(-41), dibaca: 51,
+      Artikel(id: 'a2', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'Menu PMT Lokal: Murah, Bergizi, Disukai Anak', kategori: 'PMT', gambarSampul: 'asset:pmt-2', terbit: true, tanggalTerbit: hari(-40), dibuatPada: hari(-41), dibaca: 51,
           isi: 'Bahan lokal seperti telur, ikan lele, tempe dan daun kelor adalah sumber gizi yang terjangkau dan mudah didapat di sekitar kita.\n\nContoh menu: bubur beras dengan hati ayam dan daun kelor, atau nasi lembek dengan pepes ikan kembung. Sajikan dalam porsi kecil tapi sering, 2 sampai 3 kali sehari.'),
-      Artikel(id: 'a3', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'Jadwal Imunisasi Balita yang Perlu Diingat', kategori: 'Imunisasi', terbit: true, tanggalTerbit: hari(-25), dibuatPada: hari(-26), dibaca: 37,
+      Artikel(id: 'a3', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'Jadwal Imunisasi Balita yang Perlu Diingat', kategori: 'Imunisasi', gambarSampul: 'asset:imunisasi-3', terbit: true, tanggalTerbit: hari(-25), dibuatPada: hari(-26), dibaca: 37,
           isi: 'Imunisasi dasar lengkap melindungi anak dari penyakit yang bisa dicegah. Catat tanggalnya agar tidak terlewat.\n\nBawa buku KIA setiap datang ke Posyandu agar kader dapat mencatat imunisasi yang sudah diterima.'),
-      Artikel(id: 'a4', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'Stimulasi Anak Usia 2 Tahun di Rumah', kategori: 'Stimulasi', gambarSampul: 'asset:artikel-stimulasi', terbit: true, tanggalTerbit: hari(-3), dibuatPada: hari(-4), dibaca: 12,
+      Artikel(id: 'a4', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'Stimulasi Anak Usia 2 Tahun di Rumah', kategori: 'Stimulasi', gambarSampul: 'asset:stimulasi-1', terbit: true, tanggalTerbit: hari(-3), dibuatPada: hari(-4), dibaca: 12,
           isi: 'Aktivitas sederhana sehari-hari membantu perkembangan gerak dan bahasa anak usia dua tahun.\n\nAjak anak menyusun balok, menyebut nama benda di rumah, bernyanyi sambil bertepuk tangan, dan membaca buku bergambar bersama setiap hari.'),
-      Artikel(id: 'a5', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'Tanda Anak Perlu Dibawa ke Puskesmas', kategori: 'Gizi', dibuatPada: hari(-1),
+      Artikel(id: 'a5', idBidan: 'b1', namaPenulis: 'Bidan Ratna Sari', judul: 'Tanda Anak Perlu Dibawa ke Puskesmas', kategori: 'Gizi', gambarSampul: 'asset:gizi-3', dibuatPada: hari(-1),
           isi: 'Bawa anak ke Puskesmas bila berat badannya tidak naik dua kali berturut-turut, anak tampak sangat kurus, atau anak sulit makan dan minum.'),
     ];
 

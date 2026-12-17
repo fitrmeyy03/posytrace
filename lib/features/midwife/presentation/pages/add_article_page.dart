@@ -1,7 +1,4 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_layout.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -26,12 +23,9 @@ class _AddArticlePageState extends State<AddArticlePage> {
   final _judul = TextEditingController();
   final _isi = TextEditingController();
   int _kategori = 0;
-  String _sampul = '';
+  late TemplateSampul _sampul = templateUntuk(kategoriArtikel.first).first;
   String? _error;
   bool _memuat = false;
-
-  /// Batas aman ukuran sampul base64 agar dokumen Firestore tetap kecil.
-  static const _batasSampul = 600 * 1024;
 
   bool get _ubah => widget.artikel != null;
   bool get _sudahTerbit => widget.artikel?.terbit ?? false;
@@ -44,7 +38,7 @@ class _AddArticlePageState extends State<AddArticlePage> {
       _judul.text = a.judul;
       _isi.text = a.isi;
       _kategori = kategoriArtikel.indexOf(a.kategori).clamp(0, kategoriArtikel.length - 1);
-      _sampul = a.gambarSampul;
+      _sampul = templateSampul(a.gambarSampul, a.kategori);
     }
   }
 
@@ -55,24 +49,12 @@ class _AddArticlePageState extends State<AddArticlePage> {
     super.dispose();
   }
 
-  Future<void> _pilihGambar() async {
-    try {
-      final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 900, maxHeight: 600, imageQuality: 70);
-      if (f == null) return;
-      final bytes = await f.readAsBytes();
-      final b64 = base64Encode(bytes);
-      if (b64.length > _batasSampul) {
-        setState(() => _error = 'Gambar terlalu besar. Pilih gambar lain yang lebih kecil.');
-        return;
-      }
-      setState(() {
-        _sampul = b64;
-        _error = null;
+  void _pilihKategori(int i) => setState(() {
+        _kategori = i;
+        // Sampul mengikuti topik: bila sampul lama milik topik lain, pakai
+        // sampul pertama topik baru.
+        if (_sampul.kategori != kategoriArtikel[i]) _sampul = templateUntuk(kategoriArtikel[i]).first;
       });
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Gambar tidak bisa dibuka. Coba gambar lain.');
-    }
-  }
 
   Future<void> _simpan({required bool terbitkan}) async {
     final app = context.appBaca;
@@ -94,7 +76,7 @@ class _AddArticlePageState extends State<AddArticlePage> {
       judul: _judul.text.trim(),
       kategori: kategoriArtikel[_kategori],
       isi: _isi.text.trim(),
-      gambarSampul: _sampul,
+      gambarSampul: _sampul.nilai,
       terbit: lama?.terbit ?? false,
       dibuatPada: lama?.dibuatPada,
       tanggalTerbit: lama?.tanggalTerbit,
@@ -122,7 +104,7 @@ class _AddArticlePageState extends State<AddArticlePage> {
       judul: '',
       kategori: kategoriArtikel[_kategori],
       isi: '',
-      gambarSampul: _sampul,
+      gambarSampul: _sampul.nilai,
     );
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -139,7 +121,7 @@ class _AddArticlePageState extends State<AddArticlePage> {
             children: List.generate(kategoriArtikel.length, (i) {
               final active = i == _kategori;
               return GestureDetector(
-                onTap: () => setState(() => _kategori = i),
+                onTap: () => _pilihKategori(i),
                 child: Container(
                   height: 36,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -163,28 +145,18 @@ class _AddArticlePageState extends State<AddArticlePage> {
             }),
           ),
           const SizedBox(height: AppSpacing.gapMd),
-          const FieldLabel('Gambar Sampul'),
+          const FieldLabel('Sampul Artikel'),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             child: AspectRatio(aspectRatio: 1790 / 840, child: SampulArtikel(pratinjau)),
           ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _sampul.isEmpty ? 'Kosongkan bila tidak ada gambar. Sampul default akan dipakai.' : 'Gambar pilihan sendiri.',
-                  style: AppText.caption,
-                ),
-              ),
-              TextButton.icon(
-                onPressed: _pilihGambar,
-                icon: const Icon(Icons.image_outlined, size: 18),
-                label: Text(_sampul.isEmpty ? 'Pilih gambar' : 'Ganti'),
-              ),
-              if (_sampul.isNotEmpty)
-                TextButton(onPressed: () => setState(() => _sampul = ''), child: const Text('Hapus')),
-            ],
+          const SizedBox(height: 8),
+          Text('Pilih sampul untuk topik ${kategoriArtikel[_kategori]}:', style: AppText.caption),
+          const SizedBox(height: 8),
+          _PilihanSampul(
+            daftar: templateUntuk(kategoriArtikel[_kategori]),
+            terpilih: _sampul,
+            onPilih: (t) => setState(() => _sampul = t),
           ),
           const SizedBox(height: AppSpacing.gapSm),
           const FieldLabel('Isi Artikel'),
@@ -225,6 +197,75 @@ class _AddArticlePageState extends State<AddArticlePage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Kisi sampul bawaan untuk satu topik. Bidan cukup mengetuk salah satu.
+class _PilihanSampul extends StatelessWidget {
+  final List<TemplateSampul> daftar;
+  final TemplateSampul terpilih;
+  final ValueChanged<TemplateSampul> onPilih;
+  const _PilihanSampul({required this.daftar, required this.terpilih, required this.onPilih});
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      childAspectRatio: 1.45,
+      children: [
+        for (final t in daftar)
+          Semantics(
+            button: true,
+            selected: t.id == terpilih.id,
+            label: 'Sampul ${t.nama}',
+            child: GestureDetector(
+              key: Key('sampul-${t.id}'),
+              onTap: () => onPilih(t),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                        border: Border.all(
+                          color: t.id == terpilih.id ? AppColors.primary : AppColors.border,
+                          width: t.id == terpilih.id ? 2.5 : 1,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusMd - 2),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            GambarTemplateSampul(t),
+                            if (t.id == terpilih.id)
+                              const Positioned(
+                                right: 6,
+                                top: 6,
+                                child: CircleAvatar(
+                                  radius: 11,
+                                  backgroundColor: AppColors.primary,
+                                  child: Icon(Icons.check, size: 15, color: Colors.white),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(t.nama, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

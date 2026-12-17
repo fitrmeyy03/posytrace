@@ -394,7 +394,7 @@ class Artikel {
         'judul': judul,
         'kategori': kategori,
         'isi': isi,
-        'gambar_sampul': gambarSampul,
+        'gambar_sampul': gambarSampul.isEmpty ? null : gambarSampul,
         'status': terbit ? 'terbit' : 'draf',
         'tanggal_terbit': tanggalTerbit,
         'dibaca': dibaca,

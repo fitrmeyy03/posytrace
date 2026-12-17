@@ -190,8 +190,8 @@ service cloud.firestore {
           && teks(d.judul, 1, 150)
           && d.kategori in ['Gizi', 'PMT', 'Imunisasi', 'Stimulasi']
           && teks(d.isi, 0, 50000)
-          // Gambar sampul disimpan sebagai base64 (maks. sekitar 600 KB).
-          && (d.gambar_sampul == null || teks(d.gambar_sampul, 0, 850000))
+          // Sampul dipilih dari template bawaan aplikasi, disimpan sebagai 'asset:<id>'.
+          && (d.gambar_sampul == null || (d.gambar_sampul is string && d.gambar_sampul.matches('^asset:[a-z0-9-]{1,40}$')))
           && d.status in ['terbit', 'draf']
           && (d.status == 'draf' || d.tanggal_terbit is timestamp)
           && d.dibaca is int;

@@ -31,7 +31,7 @@ pemakaian melewati kuota. Tetapkan batas anggaran (budget alert) di Google Cloud
 firebase.json              # konfigurasi Firebase CLI dan emulator
 .firebaserc                # ID proyek (ganti dengan proyek milik sendiri)
 firestore.rules            # aturan keamanan per peran
-firestore.indexes.json     # indeks (gambar_sampul & isi artikel tidak diindeks)
+firestore.indexes.json     # indeks (isi artikel tidak diindeks)
 functions/
   index.js                 # Cloud Functions
   pengingat.js             # pengingat H-1
@@ -52,7 +52,7 @@ Mengikuti kamus data skripsi, dengan beberapa tambahan yang ditandai *.
 | `balita` | kode balita, contoh `KJR-024`* | id_orang_tua, nama, jenis_kelamin (`L`/`P`), tanggal_lahir (`yyyy-MM-dd`), dibuat_pada |
 | `kunjungan` | otomatis | id_balita, id_orang_tua*, id_kader, id_jadwal, tanggal_ukur, umur_bulan, berat_badan, tinggi_badan, lingkar_kepala, lingkar_lengan, zscore_bbu/tbu/bbtb, status_bbu/tbu/bbtb, dibuat_pada |
 | `jadwal` | otomatis | id_kader, tanggal, jam_mulai, jam_selesai, lokasi, kegiatan, pengingat_terkirim |
-| `artikel` | otomatis | id_bidan, nama_penulis*, judul, kategori (Gizi/PMT/Imunisasi/Stimulasi), isi, gambar_sampul, status (`terbit`/`draf`), tanggal_terbit, dibaca* |
+| `artikel` | otomatis | id_bidan, nama_penulis*, judul, kategori (Gizi/PMT/Imunisasi/Stimulasi), isi, gambar_sampul (`asset:<id>` template bawaan, mis. `asset:gizi-2`), status (`terbit`/`draf`), tanggal_terbit, dibaca* |
 | `notifikasi` | otomatis, pengingat: `pengingat_<idJadwal>_<idOrangTua>` | id_penerima, jenis, id_kunjungan, id_jadwal, id_artikel, judul, pesan, sudah_dibaca, dibuat_pada |
 | `pengaturan/aplikasi`* | tetap | nama_posyandu, lokasi_default, puskesmas, cloud_functions_aktif |
 

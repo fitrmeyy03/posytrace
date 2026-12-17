@@ -768,7 +768,7 @@
         "judul": "MP-ASI Kaya Protein untuk Cegah Stunting",
         "kategori": "Gizi",
         "isi": "Mulai usia 6 bulan, ASI saja tidak lagi mencukupi kebutuhan energi dan zat besi anak. MP-ASI yang tepat, terutama yang mengandung protein hewani, membantu mencegah stunting.\n\nSumber protein hewani yang mudah didapat: telur ayam, ikan lele, ikan kembung, ayam dan hati ayam.\n\nBerikan MP-ASI 2 sampai 3 kali sehari ditambah 1 sampai 2 kali makanan selingan, dengan tekstur yang naik bertahap sesuai usia anak.",
-        "gambar_sampul": "asset:artikel-gizi",
+        "gambar_sampul": "asset:gizi-1",
         "status": "terbit",
         "tanggal_terbit": {
           "__waktu": "2026-10-24T00:00:00.000"
@@ -787,7 +787,7 @@
         "judul": "Menu PMT Lokal: Murah, Bergizi, Disukai Anak",
         "kategori": "PMT",
         "isi": "Bahan lokal seperti telur, ikan lele, tempe dan daun kelor adalah sumber gizi yang terjangkau dan mudah didapat di sekitar kita.\n\nContoh menu: bubur beras dengan hati ayam dan daun kelor, atau nasi lembek dengan pepes ikan kembung. Sajikan dalam porsi kecil tapi sering, 2 sampai 3 kali sehari.",
-        "gambar_sampul": "asset:artikel-pmt",
+        "gambar_sampul": "asset:pmt-2",
         "status": "terbit",
         "tanggal_terbit": {
           "__waktu": "2026-11-07T00:00:00.000"
@@ -806,7 +806,7 @@
         "judul": "Jadwal Imunisasi Balita yang Perlu Diingat",
         "kategori": "Imunisasi",
         "isi": "Imunisasi dasar lengkap melindungi anak dari penyakit yang bisa dicegah. Catat tanggalnya agar tidak terlewat.\n\nBawa buku KIA setiap datang ke Posyandu agar kader dapat mencatat imunisasi yang sudah diterima.",
-        "gambar_sampul": "",
+        "gambar_sampul": "asset:imunisasi-3",
         "status": "terbit",
         "tanggal_terbit": {
           "__waktu": "2026-11-22T00:00:00.000"
@@ -825,7 +825,7 @@
         "judul": "Stimulasi Anak Usia 2 Tahun di Rumah",
         "kategori": "Stimulasi",
         "isi": "Aktivitas sederhana sehari-hari membantu perkembangan gerak dan bahasa anak usia dua tahun.\n\nAjak anak menyusun balok, menyebut nama benda di rumah, bernyanyi sambil bertepuk tangan, dan membaca buku bergambar bersama setiap hari.",
-        "gambar_sampul": "asset:artikel-stimulasi",
+        "gambar_sampul": "asset:stimulasi-1",
         "status": "terbit",
         "tanggal_terbit": {
           "__waktu": "2026-12-14T00:00:00.000"
@@ -844,7 +844,7 @@
         "judul": "Tanda Anak Perlu Dibawa ke Puskesmas",
         "kategori": "Gizi",
         "isi": "Bawa anak ke Puskesmas bila berat badannya tidak naik dua kali berturut-turut, anak tampak sangat kurus, atau anak sulit makan dan minum.",
-        "gambar_sampul": "",
+        "gambar_sampul": "asset:gizi-3",
         "status": "draf",
         "tanggal_terbit": null,
         "dibaca": 0,

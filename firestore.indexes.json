@@ -3,11 +3,6 @@
   "fieldOverrides": [
     {
       "collectionGroup": "artikel",
-      "fieldPath": "gambar_sampul",
-      "indexes": []
-    },
-    {
-      "collectionGroup": "artikel",
       "fieldPath": "isi",
       "indexes": []
     }

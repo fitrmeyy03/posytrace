@@ -18,7 +18,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Orang tua: halaman Perkembangan Anak (grafik garis dengan garis bantu + riwayat)
 - Kader: catat kunjungan dengan hasil langsung, kelola jadwal (pop-up catat kunjungan hanya
   untuk jadwal hari ini), buat akun orang tua dan data balita
-- Bidan: kelola akun kader (aktif/nonaktif, reset sandi), artikel dengan draf dan sampul
+- Bidan: kelola akun kader (aktif/nonaktif, reset sandi), artikel dengan draf dan sampul bawaan (16 template, 4 per topik; tanpa unggah gambar)
 
 - Peran kader: pengelolaan data orang tua, pencatatan kunjungan, dan jadwal posyandu
 - Halaman surveilans status gizi dan pengelolaan Posyandu untuk bidan

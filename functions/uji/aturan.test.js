@@ -151,6 +151,9 @@ test('artikel: draf hanya untuk bidan, orang tua hanya menambah hitungan baca', 
   await assertFails(setDoc(doc(sebagai('k1'), 'artikel', 'a3'), artikelSah()));
   await assertSucceeds(setDoc(doc(sebagai('b1'), 'artikel', 'a3'), artikelSah({ kategori: 'PMT' })));
   await assertFails(setDoc(doc(sebagai('b1'), 'artikel', 'a4'), artikelSah({ kategori: 'Lain' })));
+  await assertSucceeds(setDoc(doc(sebagai('b1'), 'artikel', 'a5'), artikelSah({ gambar_sampul: 'asset:pmt-2' })));
+  await assertFails(setDoc(doc(sebagai('b1'), 'artikel', 'a6'), artikelSah({ gambar_sampul: 'data:image/png;base64,iVBORw0KGgo=' })));
+  await assertFails(setDoc(doc(sebagai('b1'), 'artikel', 'a7'), artikelSah({ gambar_sampul: 'https://contoh.com/a.png' })));
   await assertSucceeds(getDoc(doc(sebagai('b1'), 'artikel', 'a2')));
 });
 

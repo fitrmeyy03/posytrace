@@ -1,357 +1,239 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/data/demo_data.dart';
-import '../../../../core/models/user_role.dart';
+import '../../../../core/gizi/status_gizi.dart';
 import '../../../../core/theme/app_layout.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_mascot.dart';
 import '../../../../core/widgets/app_widgets.dart';
+import '../../../../core/widgets/grafik_garis.dart';
+import '../../../../data/app_state.dart';
+import '../widgets/bersama.dart';
+import 'child_detail_page.dart';
 
-/// Grafik Pertumbuhan (KMS Digital) — kurva anak di atas pita standar WHO.
-class GrowthChartPage extends StatefulWidget {
-  final String childName;
-  final UserRole role;
-  final bool embedded;
-
-  const GrowthChartPage({
-    super.key,
-    this.childName = 'Aisyah Putri',
-    this.role = UserRole.parent,
-    this.embedded = false,
-  });
+/// Grafik dan riwayat kunjungan dalam satu layar.
+/// Orang tua: "Perkembangan Anak" dengan bahasa sehari-hari.
+/// Kader & bidan: "Grafik & Riwayat" lengkap dengan Z-score.
+class PerkembanganPage extends StatefulWidget {
+  final String idBalita;
+  const PerkembanganPage({super.key, required this.idBalita});
 
   @override
-  State<GrowthChartPage> createState() => _GrowthChartPageState();
+  State<PerkembanganPage> createState() => _PerkembanganPageState();
 }
 
-class _GrowthChartPageState extends State<GrowthChartPage> {
-  int _metric = 0;
-  static const _metrics = ['BB/U', 'TB/U', 'BB/TB'];
+class _PerkembanganPageState extends State<PerkembanganPage> {
+  Indikator _ind = Indikator.bbu;
 
   @override
   Widget build(BuildContext context) {
-    final child = DemoData.byName(widget.childName);
-    final isWeight = _metric == 0;
-    final values = child.visits
-        .map((v) => isWeight ? v.weight : v.height)
-        .toList()
-        .reversed
-        .toList();
-    final ages = child.visits.map((v) => v.ageMonths).toList().reversed.toList();
-    final lastValue = values.isEmpty ? 0.0 : values.last;
-    final unit = isWeight ? 'kg' : 'cm';
+    final app = context.app;
+    final polos = app.saya?.peran == Peran.orangTua;
+    final judul = polos ? 'Perkembangan Anak' : 'Grafik & Riwayat';
+    final b = app.balitaById(widget.idBalita);
+    final riw = b == null ? const <Kunjungan>[] : app.riwayat(b.id);
+    if (b == null || riw.isEmpty) {
+      return AppScaffold(
+        appBar: AppBarHeader(title: judul),
+        children: [InfoNote(b == null ? 'Data anak tidak ditemukan.' : 'Belum ada pengukuran untuk anak ini.')],
+      );
+    }
+    final v = riw.last;
+    final pv = riw.length > 1 ? riw[riw.length - 2] : null;
+    final d = pv == null ? 0.0 : v.berat - pv.berat;
+    final naik = d > 0.05, turun = d < -0.05;
+    final ok = v.terberat.normal;
+    final nx = app.jadwalBerikutnya;
+    final umur = b.umurPada(app.hariIni);
+    final lb = v.label(_ind);
+    final nilai = _ind == Indikator.tbu ? '${n1(v.tinggi)} cm' : '${n1(v.berat)} kg';
+    final kalimat = pv == null
+        ? 'Ini pengukuran pertama.'
+        : naik
+            ? 'Berat naik ${n1(d)} kg dari kunjungan lalu.'
+            : turun
+                ? 'Berat turun ${n1(-d)} kg dari kunjungan lalu.'
+                : 'Berat tidak naik dari kunjungan lalu.';
+    final senang = ok && !turun;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: widget.embedded
-          ? null
-          : const AppBarHeader(title: 'Grafik pertumbuhan'),
-      body: SafeArea(
-        top: widget.embedded,
-        bottom: false,
-        child: ListView(
-        padding: widget.embedded
-            ? const EdgeInsets.fromLTRB(20, 12, 20, 24)
-            : AppSpacing.pagePadding,
-        children: [
-          if (widget.embedded) ...[
-            const PageHeading(
-              title: 'Grafik pertumbuhan',
-              subtitle: 'Kurva anak dibanding standar WHO',
-            ),
-            const SizedBox(height: AppSpacing.gapMd),
-          ] else ...[
-            Text(
-              'Kurva anak dibanding standar WHO',
-              style: AppText.caption,
-            ),
-            const SizedBox(height: AppSpacing.gapSm),
-          ],
-          AppCard(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                AppAvatar(initial: child.initial),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(child.name, style: AppText.title),
-                      Text(
-                        '${child.gender} · ${child.ageMonths} bulan',
-                        style: AppText.caption,
-                      ),
-                    ],
-                  ),
-                ),
-                StatusChip(child.status, compact: true),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.gapMd),
-          SegmentTabs(
-            labels: _metrics,
-            index: _metric,
-            onChanged: (i) => setState(() => _metric = i),
-          ),
-          const SizedBox(height: AppSpacing.gapMd),
-          AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    return AppScaffold(
+      appBar: AppBarHeader(title: judul),
+      children: [
+        Text('Kurva anak dibanding standar WHO', style: AppText.caption),
+        const SizedBox(height: AppSpacing.gapXs),
+        AppCard(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              AvatarBalita(b, terakhir: v),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      isWeight ? 'BB (kg)' : 'TB (cm)',
-                      style: AppText.label.copyWith(fontSize: 11),
-                    ),
-                    const Spacer(),
-                    const _LegendDot(
-                      color: AppColors.primary,
-                      label: 'Anak',
-                    ),
-                    const SizedBox(width: 12),
-                    const _LegendDot(
-                      color: AppColors.statusNormalBg,
-                      label: 'WHO',
-                    ),
+                    Text(b.nama, style: AppText.title),
+                    Text('${b.jenisKelaminLabel} · $umur bulan', style: AppText.caption),
                   ],
                 ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 200,
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: _GrowthPainter(
-                      ages: ages,
-                      values: values,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Center(
-                  child: Text('Umur (bulan)', style: AppText.caption),
-                ),
-              ],
-            ),
+              ),
+              StatusChip.gizi(v.ringkas, compact: true),
+            ],
           ),
-          const SizedBox(height: AppSpacing.gapMd),
+        ),
+        if (polos) ...[
+          const SizedBox(height: AppSpacing.gapXs),
           AppCard(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'PENGUKURAN TERAKHIR · ${child.lastVisit.toUpperCase()}',
-                  style: AppText.label.copyWith(fontSize: 9),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${_num(lastValue)} $unit   ·   Z ${_num(child.zWeightAge)} SD',
-                        style: AppText.h3,
-                      ),
+                for (final i in Indikator.values)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(color: v.label(i).nada.color, shape: BoxShape.circle),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(children: [
+                              TextSpan(text: '${i.labelOrangTua}: ', style: const TextStyle(fontWeight: FontWeight.w700)),
+                              TextSpan(text: v.label(i).kalimatOrangTua.toLowerCase()),
+                            ]),
+                            style: AppText.bodySm,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    StatusChip(child.status, compact: true),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.gapSm),
-          AppCard(
-            color: AppColors.tint,
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                const AppMascot(size: 56, circular: false),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Berat naik ${_num(child.weightGain)} kg dari bulan lalu. '
-                        'Pertahankan pola makan bergizi.',
-                        style: AppText.caption.copyWith(
-                          color: AppColors.deepOrange,
-                          fontWeight: FontWeight.w600,
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Pertumbuhan tetap di rentang normal.',
-                        style: AppText.caption.copyWith(
-                          fontSize: 11,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
                   ),
-                ),
               ],
             ),
           ),
         ],
-      ),
-      ),
-    );
-  }
-}
-
-String _num(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
-
-class _LegendDot extends StatelessWidget {
-  final Color color;
-  final String label;
-  const _LegendDot({required this.color, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        const SizedBox(height: AppSpacing.gapMd),
+        SegmentTabs(
+          labels: [for (final i in Indikator.values) polos ? i.tabOrangTua : i.kode],
+          index: Indikator.values.indexOf(_ind),
+          onChanged: (i) => setState(() => _ind = Indikator.values[i]),
         ),
-        const SizedBox(width: 5),
-        Text(label, style: AppText.caption.copyWith(fontSize: 10)),
+        const SizedBox(height: AppSpacing.gapSm),
+        AppCard(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+          child: GrafikIndikator(balita: b, riwayat: riw, indikator: _ind, polos: polos),
+        ),
+        const SizedBox(height: AppSpacing.gapSm),
+        AppCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('PENGUKURAN TERAKHIR · ${fPendek(v.tanggal).toUpperCase()}', style: AppText.label.copyWith(fontSize: 10)),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(polos ? nilai : '$nilai · Z ${fZ(v.z.of(_ind))} SD',
+                        style: AppText.h3.copyWith(fontSize: 17)),
+                  ),
+                  StatusChip.gizi(lb, compact: true),
+                ],
+              ),
+              if (polos) ...[
+                const SizedBox(height: 4),
+                Text('${lb.kalimatOrangTua}.', style: AppText.caption),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.gapSm),
+        AppCard(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              AppMascot(mood: senang ? MascotMood.normal : MascotMood.attention, size: 56, circular: false),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(kalimat,
+                        style: AppText.title.copyWith(color: senang ? AppColors.textPrimary : AppColors.statusUnder)),
+                    const SizedBox(height: 2),
+                    Text(
+                      ok
+                          ? 'Pertumbuhan tetap di rentang normal.'
+                          : polos
+                              ? 'Konsultasikan dengan bidan saat Posyandu.'
+                              : 'Pantau dan rujuk ke bidan bila perlu.',
+                      style: AppText.caption,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.gapLg),
+        Row(
+          children: [
+            const Expanded(child: SectionTitle('Riwayat kunjungan')),
+            Text('${riw.length} kunjungan', style: AppText.caption),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.gapXs),
+        for (var i = riw.length - 1; i >= 0; i--)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _BarisRiwayat(x: riw[i], sebelum: i > 0 ? riw[i - 1] : null, polos: polos),
+          ),
+        InfoNote(
+          '${b.namaDepan} tercatat ${riw.length} kali kunjungan.'
+          '${nx == null ? '' : ' Kunjungan berikutnya: ${samaHari(nx.tanggal, app.hariIni) ? 'hari ini, ' : ''}${fPanjang(nx.tanggal)}.'}',
+        ),
       ],
     );
   }
 }
 
-class _GrowthPainter extends CustomPainter {
-  final List<int> ages;
-  final List<double> values;
-
-  _GrowthPainter({required this.ages, required this.values});
-
-  void _text(Canvas canvas, String text, Offset at,
-      {Color color = AppColors.textMuted,
-      double size = 9,
-      TextAlign align = TextAlign.left}) {
-    final tp = TextPainter(
-      text: TextSpan(text: text, style: TextStyle(fontSize: size, color: color)),
-      textDirection: TextDirection.ltr,
-      textAlign: align,
-    )..layout();
-    final dx = switch (align) {
-      TextAlign.center => at.dx - tp.width / 2,
-      TextAlign.right => at.dx - tp.width,
-      _ => at.dx,
-    };
-    tp.paint(canvas, Offset(dx, at.dy));
-  }
+class _BarisRiwayat extends StatelessWidget {
+  final Kunjungan x;
+  final Kunjungan? sebelum;
+  final bool polos;
+  const _BarisRiwayat({required this.x, required this.sebelum, required this.polos});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    const left = 30.0;
-    const right = 6.0;
-    const bottom = 18.0;
-    const top = 6.0;
-    final w = size.width - left - right;
-    final h = size.height - bottom - top;
-
-    if (values.isEmpty) return;
-
-    // Rentang umur & nilai dari data anak (bukan 0–30 bln).
-    final minAge = (ages.reduce((a, b) => a < b ? a : b) - 1).clamp(0, 60);
-    final maxAge = ages.reduce((a, b) => a > b ? a : b) + 1;
-    final span = (maxAge - minAge) == 0 ? 1 : (maxAge - minAge);
-
-    var minV = values.reduce((a, b) => a < b ? a : b);
-    var maxV = values.reduce((a, b) => a > b ? a : b);
-    final pad = (maxV - minV) * 0.45 + 0.4;
-    minV -= pad;
-    maxV += pad;
-    final rangeV = maxV - minV;
-
-    // Pita rentang normal WHO (kawasan hijau).
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(left, top + h * 0.25, w, h * 0.5),
-        const Radius.circular(8),
+  Widget build(BuildContext context) {
+    final dd = sebelum == null ? 0.0 : x.berat - sebelum!.berat;
+    final ubah = sebelum == null
+        ? ''
+        : dd > 0.05
+            ? ' · naik ${n1(dd)} kg'
+            : dd < -0.05
+                ? ' · turun ${n1(-dd)} kg'
+                : ' · tetap';
+    return AppCard(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('${fPendek(x.tanggal)} · ${x.umurBulan} bln',
+                    style: AppText.bodySm.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              StatusChip.gizi(x.ringkas, compact: true),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text('${ringkasUkuran(x)}$ubah', style: AppText.caption.copyWith(fontSize: 12)),
+          if (!polos)
+            Text(barisZ(x), style: AppText.caption.copyWith(fontSize: 11, color: AppColors.textMuted)),
+        ],
       ),
-      Paint()..color = AppColors.statusNormalBg,
     );
-
-    // Garis bantu + label sumbu-Y.
-    final grid = Paint()
-      ..color = AppColors.divider
-      ..strokeWidth = 1;
-    for (var i = 0; i <= 2; i++) {
-      final y = top + h * i / 2;
-      canvas.drawLine(Offset(left, y), Offset(left + w, y), grid);
-      final v = maxV - rangeV * i / 2;
-      _text(
-        canvas,
-        v.toStringAsFixed(1).replaceAll('.', ','),
-        Offset(left - 6, y - 5),
-        align: TextAlign.right,
-      );
-    }
-
-    Offset point(int index) {
-      final x = left + w * (ages[index] - minAge) / span;
-      final y = top + h - ((values[index] - minV) / rangeV) * h;
-      return Offset(x, y);
-    }
-
-    if (values.length >= 2) {
-      final line = Paint()
-        ..color = AppColors.primary
-        ..strokeWidth = 2.6
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round;
-
-      final path = Path();
-      for (var i = 0; i < values.length; i++) {
-        final p = point(i);
-        if (i == 0) {
-          path.moveTo(p.dx, p.dy);
-        } else {
-          path.lineTo(p.dx, p.dy);
-        }
-      }
-      canvas.drawPath(path, line);
-    }
-
-    for (var i = 0; i < values.length; i++) {
-      final p = point(i);
-      canvas.drawCircle(p, 4.5, Paint()..color = AppColors.surface);
-      canvas.drawCircle(
-        p,
-        4.5,
-        Paint()
-          ..color = AppColors.primary
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.4,
-      );
-    }
-
-    // Label umur: hanya titik pertama, tengah, dan terakhir agar tidak tumpang tindih.
-    final labelIndexes = <int>{0, values.length ~/ 2, values.length - 1};
-    for (final i in labelIndexes) {
-      final p = point(i);
-      _text(
-        canvas,
-        '${ages[i]}',
-        Offset(p.dx, top + h + 5),
-        align: TextAlign.center,
-      );
-    }
   }
-
-  @override
-  bool shouldRepaint(covariant _GrowthPainter oldDelegate) =>
-      oldDelegate.values != values || oldDelegate.ages != ages;
 }

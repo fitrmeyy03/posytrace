@@ -1,157 +1,72 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/data/demo_data.dart';
-import '../../../../core/models/growth_status.dart';
 import '../../../../core/theme/app_layout.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_widgets.dart';
-import 'parent_detail_page.dart';
-import 'parents_page.dart';
-import 'record_visit_page.dart';
+import '../../../../data/app_state.dart';
+import '../../../shared/presentation/widgets/bersama.dart';
 
-/// Daftar Balita — cari & saring per status gizi, plus tab Orang Tua.
+/// Daftar balita, terurut dari status paling berisiko, dengan saringan
+/// label status yang sama persis dengan label di daftar.
+/// Dipakai kader ("Daftar Balita") dan bidan ("Pantauan Balita").
 class ChildrenPage extends StatefulWidget {
-  const ChildrenPage({super.key});
+  final String judul;
+  final bool denganKembali;
+  const ChildrenPage({super.key, this.judul = 'Daftar Balita', this.denganKembali = false});
 
   @override
   State<ChildrenPage> createState() => _ChildrenPageState();
 }
 
 class _ChildrenPageState extends State<ChildrenPage> {
-  int _segment = 0;
-  int _filter = 0;
+  String _label = 'Semua';
   String _query = '';
-
-  static const _filters = ['Semua', 'Normal', 'Kurang', 'Buruk'];
-
-  List<ChildRecord> get _children {
-    final q = _query.toLowerCase();
-    return DemoData.children.where((c) {
-      final matchQuery = c.name.toLowerCase().contains(q);
-      final matchStatus = switch (_filter) {
-        1 => c.status == GrowthStatus.normal,
-        2 => c.status == GrowthStatus.under,
-        3 => c.status == GrowthStatus.severe,
-        _ => true,
-      };
-      return matchQuery && matchStatus;
-    }).toList();
-  }
-
-  List<ParentRecord> get _parents => DemoData.parents
-      .where((p) => p.name.toLowerCase().contains(_query.toLowerCase()))
-      .toList();
 
   @override
   Widget build(BuildContext context) {
+    final app = context.app;
+    final semua = app.urutRisiko(app.semuaBalita);
+    final labels = <String>[];
+    for (final b in semua) {
+      final v = app.terakhir(b.id);
+      if (v != null && !labels.contains(v.ringkas.label)) labels.add(v.ringkas.label);
+    }
+    if (!labels.contains(_label)) _label = 'Semua';
+    final q = _query.trim().toLowerCase();
+    final daftar = semua.where((b) {
+      if (q.isNotEmpty && !b.nama.toLowerCase().contains(q)) return false;
+      if (_label == 'Semua') return true;
+      return app.terakhir(b.id)?.ringkas.label == _label;
+    }).toList();
+    final pilihan = ['Semua', ...labels];
+    final jumlah = Text('${semua.length} anak', style: AppText.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.deepOrange));
+
     return AppScaffold(
-      fab: AppFab(
-        semanticsLabel: 'Catat kunjungan',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const RecordVisitPage()),
-        ),
-      ),
+      appBar: widget.denganKembali ? AppBarHeader(title: widget.judul, action: Padding(padding: const EdgeInsets.only(right: 8), child: jumlah)) : null,
       children: [
-        PageHeading(
-          title: 'Data Balita',
-          action: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.tint,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-            ),
-            child: Text(
-              '48 anak',
-              style: AppText.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: AppColors.deepOrange,
-              ),
-            ),
-          ),
+        if (!widget.denganKembali) ...[
+          PageHeading(title: widget.judul, action: jumlah),
+          const SizedBox(height: AppSpacing.gapMd),
+        ],
+        AppSearchField(hint: 'Cari nama balita', onChanged: (v) => setState(() => _query = v)),
+        const SizedBox(height: AppSpacing.gapSm),
+        FilterChips(
+          labels: pilihan,
+          index: pilihan.indexOf(_label),
+          onChanged: (i) => setState(() => _label = pilihan[i]),
         ),
         const SizedBox(height: AppSpacing.gapMd),
-        AppSearchField(
-          hint: _segment == 0 ? 'Cari nama balita…' : 'Cari nama orang tua…',
-          onChanged: (v) => setState(() => _query = v),
-        ),
-        const SizedBox(height: AppSpacing.gapSm),
-        SegmentTabs(
-          labels: const ['Balita', 'Orang Tua'],
-          index: _segment,
-          onChanged: (i) => setState(() => _segment = i),
-        ),
-        const SizedBox(height: AppSpacing.gapSm),
-        if (_segment == 0) ...[
-          FilterChips(
-            labels: _filters,
-            index: _filter,
-            onChanged: (i) => setState(() => _filter = i),
-          ),
-          const SizedBox(height: AppSpacing.gapMd),
-          ..._children.map(
-            (child) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: ChildTile(
-                name: child.name,
-                meta: '${child.gender} · ${child.ageMonths} bulan',
-                status: child.status,
-                onTap: () => Navigator.pushNamed(
-                  context,
-                  '/child-detail',
-                  arguments: child.name,
-                ),
-              ),
-            ),
-          ),
-        ] else ...[
-          AppButton.secondary(
-            'Kelola Akun Orang Tua',
-            icon: Icons.manage_accounts_outlined,
-            expanded: true,
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ParentsPage()),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.gapMd),
-          ..._parents.map(
-            (parent) => Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: AppCard(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ParentDetailPage(parent: parent),
-                  ),
-                ),
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    AppAvatar(initial: parent.initial),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(parent.name, style: AppText.title),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${parent.phone} · ${parent.childCount} anak',
-                            style: AppText.caption,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right_rounded,
-                        color: AppColors.textMuted),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+        if (daftar.isEmpty)
+          const EmptyState(icon: Icons.search_rounded, title: 'Tidak ada balita', subtitle: 'Coba kata lain atau pilih Semua.'),
+        for (final b in daftar)
+          Builder(builder: (_) {
+            final v = app.terakhir(b.id);
+            final umur = b.umurPada(app.hariIni);
+            return BarisBalita(b, keterangan: v == null ? '$umur bulan · belum ditimbang' : '$umur bulan · ${barisZ(v)}');
+          }),
+        const SizedBox(height: AppSpacing.gapXs),
+        const InfoNote('Daftar terurut dari status paling berisiko. Status diambil dari indikator BB/U, TB/U dan BB/TB yang paling berisiko.'),
       ],
     );
   }

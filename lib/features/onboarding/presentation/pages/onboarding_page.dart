@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/models/growth_status.dart';
+import '../../../../core/gizi/status_gizi.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_mascot.dart';
 import '../../../../core/widgets/app_widgets.dart';
@@ -334,7 +334,7 @@ class _SlideViewState extends State<_SlideView>
                           child: ZScoreBox(
                             label: boxes[i].$1,
                             value: boxes[i].$2,
-                            status: GrowthStatus.normal,
+                            status: labelDari(Indikator.values[i], boxes[i].$2),
                           ),
                         ),
                       ),
@@ -349,7 +349,7 @@ class _SlideViewState extends State<_SlideView>
                   offset: const Offset(-0.1, 0),
                   child: Row(
                     children: [
-                      const StatusChip(GrowthStatus.normal, compact: true),
+                      const StatusChip('Gizi baik', Nada.baik, compact: true),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(

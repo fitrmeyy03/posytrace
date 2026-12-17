@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/models/user_role.dart';
 import '../../../../features/shared/presentation/pages/profile_page.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import 'articles_page.dart';
 import 'dashboard_page.dart';
 import 'schedule_page.dart';
 
-/// Shell Orang Tua â€” 4 menu bawah: Beranda, Jadwal, Artikel, Profil.
+/// Shell Orang Tua: 4 menu bawah: Beranda, Jadwal, Artikel, Profil.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -24,7 +23,7 @@ class _MainShellState extends State<MainShell> {
     DashboardPage(onTabChange: _switchTab),
     const SchedulePage(),
     const ArticlesPage(),
-    const ProfilePage(role: UserRole.parent),
+    const ProfilePage(),
   ];
 
   static const _items = [

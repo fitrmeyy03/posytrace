@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../data/app_state.dart';
+
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -93,7 +95,13 @@ class _SplashScreenState extends State<SplashScreen>
   void _goNext() {
     if (!mounted || _navigated) return;
     _navigated = true;
-    Navigator.pushReplacementNamed(context, '/onboarding');
+    final app = context.appBaca;
+    final saya = app.saya;
+    String tujuan = '/onboarding';
+    if (saya != null) {
+      tujuan = saya.sandiSementara ? '/ganti-sandi-wajib' : app.ruteBeranda;
+    }
+    Navigator.pushReplacementNamed(context, tujuan);
   }
 
   @override

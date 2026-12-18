@@ -190,6 +190,8 @@ class DemoBackend implements Backend {
     // Berlangganan perubahan dulu, baru kirim keadaan sekarang, agar
     // perubahan yang terjadi tepat setelah data pertama tidak hilang.
     StreamSubscription<DataPosyandu>? sub;
+    // Aliran berhenti saat pendengar batal (onCancel), jadi tidak ditutup.
+    // ignore: close_sinks
     late final StreamController<DataPosyandu> c;
     c = StreamController<DataPosyandu>(
       onListen: () {
@@ -243,9 +245,6 @@ class DemoBackend implements Backend {
 
   @override
   Future<void> catatMasuk(Pengguna p) => ubahPengguna(p.copyWith(terakhirMasuk: _jam()));
-
-  @override
-  Future<void> simpanTokenFcm(Pengguna p, String token) async {}
 
   List<T> _ganti<T>(List<T> daftar, T baru, String Function(T) id) {
     final ada = daftar.any((x) => id(x) == id(baru));

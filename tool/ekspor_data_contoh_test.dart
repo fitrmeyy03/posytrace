@@ -1,4 +1,4 @@
-// Mengekspor data "Mode contoh" ke functions/alat/data_contoh.json supaya
+// Mengekspor data "Mode contoh" ke backend/alat/data_contoh.json supaya
 // Firebase Emulator memakai data yang sama dengan aplikasi.
 //
 // Jalankan: flutter test tool/ekspor_data_contoh_test.dart
@@ -19,7 +19,7 @@ void main() {
     }
 
     Map<String, dynamic> dok(String id, Map<String, dynamic> m, DateTime? dibuat) =>
-        {'id': id, 'data': json({...m, if (dibuat != null) 'dibuat_pada': dibuat})};
+        {'id': id, 'data': json({...m, 'dibuat_pada': ?dibuat})};
 
     final keluaran = {
       'sandi_semua_akun': DemoBackend.sandiContoh,
@@ -27,7 +27,6 @@ void main() {
         'nama_posyandu': d.pengaturan.namaPosyandu,
         'lokasi_default': d.pengaturan.lokasiDefault,
         'puskesmas': d.pengaturan.puskesmas,
-        'cloud_functions_aktif': false,
       },
       'pengguna': [for (final p in d.pengguna) dok(p.id, p.toMap(), p.dibuatPada)],
       'balita': [for (final b in d.balita) dok(b.id, b.toMap(), b.dibuatPada)],
@@ -36,7 +35,7 @@ void main() {
       'artikel': [for (final a in d.artikel) dok(a.id, a.toMap(), a.dibuatPada)],
       'notifikasi': [for (final n in d.notifikasi) dok(n.id, n.toMap(), n.dibuatPada)],
     };
-    final f = File('functions/alat/data_contoh.json')..createSync(recursive: true);
+    final f = File('backend/alat/data_contoh.json')..createSync(recursive: true);
     f.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(keluaran));
   });
 }

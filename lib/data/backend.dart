@@ -86,15 +86,13 @@ abstract class Backend {
     required Peran peran,
   });
 
-  /// Kata sandi sementara baru untuk akun lain. Butuh Cloud Functions
-  /// bila memakai Firebase.
+  /// Kata sandi sementara baru untuk akun lain (hanya di mode contoh).
   Future<String> resetSandi(Pengguna target);
 
   /// Mengubah nama atau status akun pengguna lain.
   Future<void> ubahPengguna(Pengguna p);
 
   Future<void> catatMasuk(Pengguna p);
-  Future<void> simpanTokenFcm(Pengguna p, String token);
 
   /// Menyimpan dokumen. Bila id kosong, dokumen baru dibuat dan id-nya
   /// dikembalikan.

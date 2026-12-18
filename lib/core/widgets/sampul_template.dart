@@ -13,6 +13,7 @@ class TemplateSampul {
   final String? gambarKecil;
 
   /// Template yang digambar langsung oleh aplikasi.
+  // ignore: library_private_types_in_public_api
   final _Gaya? gaya;
 
   const TemplateSampul._(this.id, this.kategori, this.nama, {this.gambar, this.gambarKecil, this.gaya});

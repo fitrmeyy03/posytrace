@@ -1,0 +1,18 @@
+{
+  "name": "posytrace-backend",
+  "private": true,
+  "description": "Backend PosyTrace untuk Firebase Spark: aturan Firestore, data awal dan uji emulator. Tanpa Cloud Functions.",
+  "scripts": {
+    "siapkan": "node alat/siapkan.js",
+    "emulator": "firebase emulators:start --project demo-posytrace",
+    "uji": "firebase emulators:exec --project demo-posytrace --only auth,firestore \"node --test --test-concurrency=1 uji/aturan.test.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.1",
+    "firebase-tools": "^15.40.0"
+  }
+}

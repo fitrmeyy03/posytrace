@@ -15,7 +15,9 @@ dan ditampilkan saja.
 
 ## Status
 
-Siap dipakai dengan Firebase (Authentication, Firestore, Cloud Messaging, Cloud Functions).
+Siap dipakai dengan Firebase paket Spark yang gratis (Authentication dan Firestore), tanpa
+Cloud Functions. Notifikasi dibuat oleh HP pengguna sendiri: pengingat jadwal H-1 pukul 16.00
+dijadwalkan di HP orang tua, dan notifikasi lain dicek di latar belakang kira-kira tiap 15 menit.
 Selama `lib/firebase_options.dart` belum dibuat dengan `flutterfire configure`, aplikasi
 berjalan dalam **Mode contoh**: data contoh di HP, tanpa internet. Akun contoh (sandi
 `posytrace`): kader 081234567890, orang tua 081398765432, bidan 081211112222.
@@ -30,7 +32,7 @@ flutter run                       # Mode contoh bila Firebase belum dikonfiguras
 flutter build apk --release       # file APK di build/app/outputs/flutter-apk/
 ```
 
-Menghubungkan ke Firebase, data awal, aturan keamanan dan Cloud Functions dijelaskan di
+Menghubungkan ke Firebase, data awal dan aturan keamanan dijelaskan di
 [docs/backend.md](docs/backend.md).
 
 ## Pengujian
@@ -38,7 +40,7 @@ Menghubungkan ke Firebase, data awal, aturan keamanan dan Cloud Functions dijela
 ```bash
 flutter analyze
 flutter test
-cd functions && npm install && npm run uji   # aturan keamanan + Cloud Functions (emulator)
+cd backend && npm install && npm run uji     # aturan keamanan Firestore (emulator)
 ```
 
 ## Struktur proyek
@@ -49,7 +51,7 @@ lib/
 ├── core/                     # tema, warna, widget, perhitungan status gizi WHO
 ├── data/                     # model, AppState, FirebaseBackend, DemoBackend
 └── features/                 # halaman per peran: auth, onboarding, parent, kader, midwife, shared
-functions/                    # Cloud Functions + uji emulator
+backend/                      # skrip data awal + uji aturan di emulator
 firestore.rules               # aturan keamanan Firestore
 ```
 

@@ -1,25 +1,20 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'backend.dart';
 import 'models.dart';
 
-/// Wilayah Cloud Functions (Jakarta).
-const wilayahFungsi = 'asia-southeast2';
-
 /// Diisi saat aplikasi diarahkan ke Firebase Emulator.
 String? _hostEmulator;
 
-/// Mengarahkan Auth, Firestore dan Functions ke Firebase Emulator.
+/// Mengarahkan Auth dan Firestore ke Firebase Emulator.
 Future<void> pakaiEmulator(String host) async {
   _hostEmulator = host;
   await FirebaseAuth.instance.useAuthEmulator(host, 9099);
   FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
-  FirebaseFunctions.instanceFor(region: wilayahFungsi).useFunctionsEmulator(host, 5001);
 }
 
 /// Akun masuk memakai Firebase Authentication email + kata sandi.
@@ -28,14 +23,12 @@ Future<void> pakaiEmulator(String host) async {
 String emailDariHp(String hp) => '${normalisasiHp(hp)}@posytrace.local';
 
 class FirebaseBackend implements Backend {
-  FirebaseBackend({FirebaseAuth? auth, FirebaseFirestore? db, FirebaseFunctions? functions})
+  FirebaseBackend({FirebaseAuth? auth, FirebaseFirestore? db})
       : _auth = auth ?? FirebaseAuth.instance,
-        _db = db ?? FirebaseFirestore.instance,
-        _fn = functions ?? FirebaseFunctions.instanceFor(region: wilayahFungsi);
+        _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
-  final FirebaseFunctions _fn;
 
   @override
   bool get modeContoh => false;
@@ -108,6 +101,8 @@ class FirebaseBackend implements Backend {
   @override
   Stream<DataPosyandu> pantau(Pengguna u) {
     final ortu = u.peran == Peran.orangTua;
+    // Aliran berhenti saat pendengar batal: onCancel menghentikan semua langganan Firestore.
+    // ignore: close_sinks
     final ctrl = StreamController<DataPosyandu>();
     var data = const DataPosyandu();
     final siap = <String>{};
@@ -175,7 +170,6 @@ class FirebaseBackend implements Backend {
         'peran': peran.kode,
         'status_akun': 'aktif',
         'sandi_sementara': true,
-        'token_fcm': null,
         'dibuat_pada': FieldValue.serverTimestamp(),
       });
       return AkunBaru(uid, sandi);
@@ -188,16 +182,9 @@ class FirebaseBackend implements Backend {
 
   @override
   Future<String> resetSandi(Pengguna target) async {
-    try {
-      final r = await _fn.httpsCallable('resetSandi').call<Map<String, dynamic>>({'uid': target.id});
-      return r.data['sandi'] as String;
-    } on FirebaseFunctionsException catch (e) {
-      if (e.code == 'not-found' || e.code == 'unavailable' || e.code == 'internal') {
-        throw const PesanGagal(
-            'Reset kata sandi butuh Cloud Functions yang belum dipasang. Hubungi pengelola aplikasi.');
-      }
-      throw PesanGagal(e.message ?? 'Reset kata sandi gagal.');
-    }
+    // Paket Spark tidak menjalankan kode server, jadi kata sandi akun lain
+    // tidak bisa diganti dari aplikasi.
+    throw const PesanGagal('Reset kata sandi dari aplikasi belum tersedia. Hubungi pengelola aplikasi.');
   }
 
   @override
@@ -209,10 +196,6 @@ class FirebaseBackend implements Backend {
   @override
   Future<void> catatMasuk(Pengguna p) =>
       _pengguna.doc(p.id).update({'terakhir_masuk': FieldValue.serverTimestamp()});
-
-  @override
-  Future<void> simpanTokenFcm(Pengguna p, String token) =>
-      _pengguna.doc(p.id).update({'token_fcm': token});
 
   Future<String> _simpan(String koleksi, String id, Map<String, dynamic> data) async {
     final c = _db.collection(koleksi);

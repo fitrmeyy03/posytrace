@@ -7,9 +7,6 @@
  *       Membuat akun bidan pertama (kata sandi sementara dicetak di layar)
  *       dan dokumen pengaturan/aplikasi untuk Posyandu Kejora.
  *
- *   node alat/siapkan.js cloud-functions-aktif
- *       Menandai bahwa Cloud Functions sudah dipasang (paket Blaze).
- *
  *   node alat/siapkan.js contoh
  *       HANYA untuk Firebase Emulator: mengisi data contoh yang sama dengan
  *       "Mode contoh" di aplikasi (semua akun bersandi "posytrace").
@@ -24,7 +21,14 @@ const path = require('node:path');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, Timestamp, FieldValue } = require('firebase-admin/firestore');
 const { getAuth } = require('firebase-admin/auth');
-const { buatSandiSementara } = require('../bantuan');
+const crypto = require('node:crypto');
+
+/** Format sama dengan aplikasi: 2 huruf + 4 angka, contoh "KM4821". */
+function buatSandiSementara() {
+  const huruf = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+  return huruf[crypto.randomInt(huruf.length)] + huruf[crypto.randomInt(huruf.length)]
+    + String(1000 + crypto.randomInt(9000));
+}
 
 const emailDariHp = (hp) => `${normalisasiHp(hp)}@posytrace.local`;
 // Sama dengan normalisasiHp di lib/data/backend.dart.
@@ -69,14 +73,12 @@ async function awal(db, opsi) {
     peran: 'bidan',
     status_akun: 'aktif',
     sandi_sementara: true,
-    token_fcm: null,
     dibuat_pada: FieldValue.serverTimestamp(),
   });
   await db.collection('pengaturan').doc('aplikasi').set({
     nama_posyandu: 'Posyandu Kejora',
     lokasi_default: opsi.lokasi || 'Balai Dusun Krajan',
     puskesmas: opsi.puskesmas || 'Puskesmas',
-    cloud_functions_aktif: false,
   }, { merge: true });
   console.log(`Akun bidan dibuat.\n  No. HP        : ${hp}\n  Sandi sementara: ${sandi}`);
   console.log('Bidan diminta mengganti kata sandi saat pertama masuk.');
@@ -111,11 +113,7 @@ async function main() {
   const db = getFirestore();
   if (perintah === 'awal') return awal(db, opsi);
   if (perintah === 'contoh') return contoh(db);
-  if (perintah === 'cloud-functions-aktif') {
-    await db.collection('pengaturan').doc('aplikasi').set({ cloud_functions_aktif: true }, { merge: true });
-    return console.log('Ditandai: Cloud Functions aktif.');
-  }
-  console.log('Perintah: awal | contoh | cloud-functions-aktif (lihat keterangan di atas berkas ini).');
+  console.log('Perintah: awal | contoh (lihat keterangan di atas berkas ini).');
 }
 
 main().catch((e) => { console.error(e.message || e); process.exit(1); });

@@ -100,20 +100,27 @@ class AppState extends ChangeNotifier {
   void _setelahDataBerubah(bool awal) {
     final u = _saya;
     if (u == null) return;
-    // Notifikasi baru saat aplikasi terbuka ditampilkan di HP.
+    // Notifikasi baru saat aplikasi terbuka ditampilkan di HP. Yang sudah
+    // ada saat aplikasi dibuka cukup ditandai, karena pengguna melihatnya
+    // di daftar notifikasi.
+    final lama = <String>[];
     for (final n in notifikasiSaya) {
-      if (_notifTerlihat.add(n.id) && !awal && !n.sudahDibaca) {
+      if (!_notifTerlihat.add(n.id)) continue;
+      if (!awal && !n.sudahDibaca) {
         unawaited(pengingat.tampilkan(n));
+      } else {
+        lama.add(n.id);
       }
     }
-    if (u.peran == Peran.orangTua && !pengaturan.cloudFunctionsAktif) {
+    if (lama.isNotEmpty) unawaited(pengingat.tandaiSudahTampil(lama));
+    if (u.peran == Peran.orangTua) {
       unawaited(pengingat.aturPengingatJadwal(jadwalMendatang));
       unawaited(_buatPengingatJatuhTempo());
     }
   }
 
-  /// Tanpa Cloud Functions, pengingat H-1 pukul 16.00 dibuat oleh HP
-  /// orang tua sendiri: notifikasi lokal terjadwal, lalu dicatat di
+  /// Pengingat H-1 pukul 16.00 dibuat oleh HP orang tua sendiri (paket
+  /// Spark, tanpa server): notifikasi lokal terjadwal, lalu dicatat di
   /// daftar notifikasi saat aplikasi dibuka sesudah waktunya.
   Future<void> _buatPengingatJatuhTempo() async {
     final u = _saya;
@@ -142,13 +149,6 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> keluar() async {
-    final u = _saya;
-    if (u != null && u.tokenFcm != null && u.tokenFcm!.isNotEmpty) {
-      // HP ini berhenti menerima notifikasi untuk akun yang keluar.
-      try {
-        await backend.simpanTokenFcm(u, '');
-      } catch (_) {}
-    }
     await _langganan?.cancel();
     _langganan = null;
     await pengingat.batalSemua();
@@ -458,12 +458,6 @@ class AppState extends ChangeNotifier {
   Future<void> ubahNama(Pengguna p, String nama) => backend.ubahPengguna(p.copyWith(nama: nama.trim()));
 
   Future<String> resetSandi(Pengguna p) => backend.resetSandi(p);
-
-  Future<void> simpanTokenFcm(String token) async {
-    final u = _saya;
-    if (u == null || u.tokenFcm == token) return;
-    await backend.simpanTokenFcm(u, token);
-  }
 
   @override
   void dispose() {

@@ -46,7 +46,7 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (c) => {
     const db = c.firestore();
     const p = (id, peran, status = 'aktif') => setDoc(doc(db, 'pengguna', id), {
-      nama: id, no_hp: '081200000000', peran, status_akun: status, sandi_sementara: false, token_fcm: null,
+      nama: id, no_hp: '081200000000', peran, status_akun: status, sandi_sementara: false,
     });
     await Promise.all([
       p('k1', 'kader'), p('k3', 'kader', 'nonaktif'), p('b1', 'bidan'), p('f1', 'orang_tua'), p('f2', 'orang_tua'),
@@ -117,7 +117,7 @@ test('akun nonaktif tidak bisa membaca data', async () => {
 test('pembuatan akun mengikuti peran', async () => {
   const baru = (peran) => ({
     nama: 'Baru', no_hp: '081299998888', peran, status_akun: 'aktif',
-    sandi_sementara: true, token_fcm: null, dibuat_pada: serverTimestamp(),
+    sandi_sementara: true, dibuat_pada: serverTimestamp(),
   });
   await assertSucceeds(setDoc(doc(sebagai('k1'), 'pengguna', 'u1'), baru('orang_tua')));
   await assertFails(setDoc(doc(sebagai('k1'), 'pengguna', 'u2'), baru('kader')));
@@ -129,8 +129,9 @@ test('pembuatan akun mengikuti peran', async () => {
 
 test('pengguna hanya mengubah kolom yang boleh', async () => {
   const f1 = sebagai('f1');
-  await assertSucceeds(updateDoc(doc(f1, 'pengguna', 'f1'), { token_fcm: 'abc', terakhir_masuk: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(f1, 'pengguna', 'f1'), { terakhir_masuk: serverTimestamp() }));
   await assertFails(updateDoc(doc(f1, 'pengguna', 'f1'), { peran: 'bidan' }));
+  await assertFails(updateDoc(doc(f1, 'pengguna', 'f1'), { token_fcm: 'abc' }));
   await assertFails(updateDoc(doc(f1, 'pengguna', 'f1'), { sandi_sementara: true }));
   await assertFails(updateDoc(doc(sebagai('k1'), 'pengguna', 'k1'), { status_akun: 'nonaktif' }));
   await assertSucceeds(updateDoc(doc(sebagai('k1'), 'pengguna', 'f1'), { nama: 'Ibu Dewi' }));

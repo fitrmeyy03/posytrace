@@ -23,7 +23,6 @@ class Pengguna {
   final Peran peran;
   final bool aktif;
   final bool sandiSementara;
-  final String? tokenFcm;
   final DateTime? dibuatPada;
 
   /// Tambahan di luar kamus data: kapan terakhir masuk aplikasi.
@@ -37,7 +36,6 @@ class Pengguna {
     required this.peran,
     this.aktif = true,
     this.sandiSementara = false,
-    this.tokenFcm,
     this.dibuatPada,
     this.terakhirMasuk,
   });
@@ -65,7 +63,6 @@ class Pengguna {
     String? noHp,
     bool? aktif,
     bool? sandiSementara,
-    String? tokenFcm,
     DateTime? terakhirMasuk,
   }) =>
       Pengguna(
@@ -75,7 +72,6 @@ class Pengguna {
         peran: peran,
         aktif: aktif ?? this.aktif,
         sandiSementara: sandiSementara ?? this.sandiSementara,
-        tokenFcm: tokenFcm ?? this.tokenFcm,
         dibuatPada: dibuatPada,
         terakhirMasuk: terakhirMasuk ?? this.terakhirMasuk,
       );
@@ -86,7 +82,6 @@ class Pengguna {
         'peran': peran.kode,
         'status_akun': aktif ? 'aktif' : 'nonaktif',
         'sandi_sementara': sandiSementara,
-        'token_fcm': tokenFcm,
         if (terakhirMasuk != null) 'terakhir_masuk': terakhirMasuk,
       };
 
@@ -97,7 +92,6 @@ class Pengguna {
         peran: Peran.dari(m['peran'] as String?),
         aktif: m['status_akun'] != 'nonaktif',
         sandiSementara: m['sandi_sementara'] == true,
-        tokenFcm: m['token_fcm'] as String?,
         dibuatPada: keWaktu(m['dibuat_pada']),
         terakhirMasuk: keWaktu(m['terakhir_masuk']),
       );
@@ -498,15 +492,10 @@ class Pengaturan {
   final String lokasiDefault;
   final String puskesmas;
 
-  /// true bila Cloud Functions sudah dipasang (paket Blaze), sehingga
-  /// push FCM, pengingat H-1 dari server dan reset kata sandi tersedia.
-  final bool cloudFunctionsAktif;
-
   const Pengaturan({
     this.namaPosyandu = 'Posyandu Kejora',
     this.lokasiDefault = 'Balai Dusun Krajan',
     this.puskesmas = 'Puskesmas',
-    this.cloudFunctionsAktif = false,
   });
 
   factory Pengaturan.dariMap(Map<String, dynamic>? m) => m == null
@@ -515,6 +504,5 @@ class Pengaturan {
           namaPosyandu: (m['nama_posyandu'] ?? 'Posyandu Kejora') as String,
           lokasiDefault: (m['lokasi_default'] ?? 'Balai Dusun Krajan') as String,
           puskesmas: (m['puskesmas'] ?? 'Puskesmas') as String,
-          cloudFunctionsAktif: m['cloud_functions_aktif'] == true,
         );
 }

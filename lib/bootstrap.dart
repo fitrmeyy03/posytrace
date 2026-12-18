@@ -1,8 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
 
 import 'data/app_state.dart';
+import 'data/cek_latar.dart';
 import 'data/demo_backend.dart';
 import 'data/firebase_backend.dart';
 import 'data/pengingat_hp.dart';
@@ -51,30 +50,8 @@ Future<AppState> siapkanAplikasi() async {
   }
   final state = AppState(FirebaseBackend(), pengingat: pengingat);
   await state.pulihkanSesi();
-  state.addListener(() => _daftarkanFcm(state));
-  _daftarkanFcm(state);
+  // Tanpa Cloud Functions: HP mengecek notifikasi baru sendiri di latar
+  // belakang, kira-kira tiap 15 menit.
+  await daftarkanCekLatar();
   return state;
-}
-
-String? _uidTerdaftar;
-
-/// Menyimpan token FCM pengguna agar Cloud Functions bisa mengirim
-/// notifikasi walau aplikasi tertutup.
-Future<void> _daftarkanFcm(AppState state) async {
-  final u = state.saya;
-  if (u == null) {
-    _uidTerdaftar = null;
-    return;
-  }
-  if (_uidTerdaftar == u.id || kIsWeb) return;
-  _uidTerdaftar = u.id;
-  try {
-    final fcm = FirebaseMessaging.instance;
-    await fcm.requestPermission();
-    final token = await fcm.getToken();
-    if (token != null) await state.simpanTokenFcm(token);
-    fcm.onTokenRefresh.listen(state.simpanTokenFcm);
-  } catch (e) {
-    debugPrint('FCM tidak tersedia: $e');
-  }
 }

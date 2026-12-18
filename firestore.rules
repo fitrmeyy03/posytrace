@@ -67,12 +67,11 @@ service cloud.firestore {
           || (bidan() && request.resource.data.peran == 'kader'));
 
       allow update: if
-        // Pemilik akun: token notifikasi, waktu masuk, dan selesai ganti sandi.
+        // Pemilik akun: waktu masuk dan selesai ganti sandi.
         (masuk() && request.auth.uid == uid
           && resource.data.status_akun == 'aktif'
-          && hanyaUbah(['token_fcm', 'terakhir_masuk', 'sandi_sementara'])
-          && request.resource.data.sandi_sementara in [false, resource.data.sandi_sementara]
-          && (request.resource.data.token_fcm == null || request.resource.data.token_fcm is string))
+          && hanyaUbah(['terakhir_masuk', 'sandi_sementara'])
+          && request.resource.data.sandi_sementara in [false, resource.data.sandi_sementara])
         // Kader mengubah nama orang tua.
         || (kader() && resource.data.peran == 'orang_tua'
           && hanyaUbah(['nama']) && teks(request.resource.data.nama, 1, 80))
@@ -86,12 +85,11 @@ service cloud.firestore {
 
       function penggunaBaruSah() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['nama', 'no_hp', 'peran', 'status_akun', 'sandi_sementara', 'token_fcm', 'dibuat_pada'])
+        return d.keys().hasOnly(['nama', 'no_hp', 'peran', 'status_akun', 'sandi_sementara', 'dibuat_pada'])
           && teks(d.nama, 1, 80)
           && d.no_hp is string && d.no_hp.matches('^08[0-9]{8,12}$')
           && d.status_akun == 'aktif'
           && d.sandi_sementara == true
-          && d.token_fcm == null
           && d.dibuat_pada == request.time;
       }
     }
@@ -209,8 +207,8 @@ service cloud.firestore {
         (kader() && request.resource.data.jenis in ['gizi_buruk', 'jadwal_baru'])
         // Bidan: artikel baru terbit.
         || (bidan() && request.resource.data.jenis == 'artikel_baru')
-        // Orang tua: pengingat H-1 untuk dirinya sendiri (bila Cloud Functions
-        // belum dipasang). ID-nya tetap supaya tidak dobel.
+        // Orang tua: pengingat H-1 untuk dirinya sendiri, dibuat HP-nya
+        // (paket Spark tanpa server). ID-nya tetap supaya tidak dobel.
         || (ortu() && request.resource.data.jenis == 'pengingat_jadwal'
           && request.resource.data.id_penerima == request.auth.uid
           && id == 'pengingat_' + request.resource.data.id_jadwal + '_' + request.auth.uid)

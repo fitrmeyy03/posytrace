@@ -3,8 +3,7 @@
   "pengaturan": {
     "nama_posyandu": "Posyandu Kejora",
     "lokasi_default": "Balai Dusun Krajan",
-    "puskesmas": "Puskesmas Sukorejo",
-    "cloud_functions_aktif": false
+    "puskesmas": "Puskesmas Sukorejo"
   },
   "pengguna": [
     {
@@ -15,7 +14,6 @@
         "peran": "kader",
         "status_akun": "aktif",
         "sandi_sementara": false,
-        "token_fcm": null,
         "terakhir_masuk": {
           "__waktu": "2026-12-17T00:00:00.000"
         }
@@ -28,8 +26,7 @@
         "no_hp": "081355667788",
         "peran": "kader",
         "status_akun": "aktif",
-        "sandi_sementara": false,
-        "token_fcm": null
+        "sandi_sementara": false
       }
     },
     {
@@ -39,8 +36,7 @@
         "no_hp": "085233445566",
         "peran": "kader",
         "status_akun": "nonaktif",
-        "sandi_sementara": false,
-        "token_fcm": null
+        "sandi_sementara": false
       }
     },
     {
@@ -51,7 +47,6 @@
         "peran": "bidan",
         "status_akun": "aktif",
         "sandi_sementara": false,
-        "token_fcm": null,
         "terakhir_masuk": {
           "__waktu": "2026-12-17T00:00:00.000"
         }
@@ -65,7 +60,6 @@
         "peran": "orang_tua",
         "status_akun": "aktif",
         "sandi_sementara": false,
-        "token_fcm": null,
         "terakhir_masuk": {
           "__waktu": "2026-12-17T00:00:00.000"
         }
@@ -79,7 +73,6 @@
         "peran": "orang_tua",
         "status_akun": "aktif",
         "sandi_sementara": false,
-        "token_fcm": null,
         "terakhir_masuk": {
           "__waktu": "2026-12-17T00:00:00.000"
         }
@@ -92,8 +85,7 @@
         "no_hp": "085712345678",
         "peran": "orang_tua",
         "status_akun": "aktif",
-        "sandi_sementara": true,
-        "token_fcm": null
+        "sandi_sementara": true
       }
     },
     {
@@ -104,7 +96,6 @@
         "peran": "orang_tua",
         "status_akun": "aktif",
         "sandi_sementara": false,
-        "token_fcm": null,
         "terakhir_masuk": {
           "__waktu": "2026-12-17T00:00:00.000"
         }

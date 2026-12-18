@@ -1,0 +1,930 @@
+{
+  "sandi_semua_akun": "posytrace",
+  "pengaturan": {
+    "nama_posyandu": "Posyandu Kejora",
+    "lokasi_default": "Balai Dusun Krajan",
+    "puskesmas": "Puskesmas Sukorejo"
+  },
+  "pengguna": [
+    {
+      "id": "k1",
+      "data": {
+        "nama": "Ibu Sari Wulandari",
+        "no_hp": "081234567890",
+        "peran": "kader",
+        "status_akun": "aktif",
+        "sandi_sementara": false,
+        "terakhir_masuk": {
+          "__waktu": "2026-12-17T00:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "k2",
+      "data": {
+        "nama": "Ibu Wati Hartini",
+        "no_hp": "081355667788",
+        "peran": "kader",
+        "status_akun": "aktif",
+        "sandi_sementara": false
+      }
+    },
+    {
+      "id": "k3",
+      "data": {
+        "nama": "Ibu Tini Susanti",
+        "no_hp": "085233445566",
+        "peran": "kader",
+        "status_akun": "nonaktif",
+        "sandi_sementara": false
+      }
+    },
+    {
+      "id": "b1",
+      "data": {
+        "nama": "Bidan Ratna Sari",
+        "no_hp": "081211112222",
+        "peran": "bidan",
+        "status_akun": "aktif",
+        "sandi_sementara": false,
+        "terakhir_masuk": {
+          "__waktu": "2026-12-17T00:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "f1",
+      "data": {
+        "nama": "Ibu Dewi Lestari",
+        "no_hp": "081398765432",
+        "peran": "orang_tua",
+        "status_akun": "aktif",
+        "sandi_sementara": false,
+        "terakhir_masuk": {
+          "__waktu": "2026-12-17T00:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "f2",
+      "data": {
+        "nama": "Ibu Maya Kusuma",
+        "no_hp": "081322334455",
+        "peran": "orang_tua",
+        "status_akun": "aktif",
+        "sandi_sementara": false,
+        "terakhir_masuk": {
+          "__waktu": "2026-12-17T00:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "f3",
+      "data": {
+        "nama": "Ibu Agnes Safitri",
+        "no_hp": "085712345678",
+        "peran": "orang_tua",
+        "status_akun": "aktif",
+        "sandi_sementara": true
+      }
+    },
+    {
+      "id": "f4",
+      "data": {
+        "nama": "Ibu Nia Puspita",
+        "no_hp": "082145678901",
+        "peran": "orang_tua",
+        "status_akun": "aktif",
+        "sandi_sementara": false,
+        "terakhir_masuk": {
+          "__waktu": "2026-12-17T00:00:00.000"
+        }
+      }
+    }
+  ],
+  "balita": [
+    {
+      "id": "KJR-024",
+      "data": {
+        "id_orang_tua": "f1",
+        "nama": "Aisyah Putri",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2024-11-12"
+      }
+    },
+    {
+      "id": "KJR-025",
+      "data": {
+        "id_orang_tua": "f1",
+        "nama": "Bima Aditya",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2024-05-12"
+      }
+    },
+    {
+      "id": "KJR-031",
+      "data": {
+        "id_orang_tua": "f2",
+        "nama": "Rizky Pratama",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2024-11-12"
+      }
+    },
+    {
+      "id": "KJR-032",
+      "data": {
+        "id_orang_tua": "f2",
+        "nama": "Dimas Prasetyo",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2024-09-12"
+      }
+    },
+    {
+      "id": "KJR-040",
+      "data": {
+        "id_orang_tua": "f3",
+        "nama": "Nadia Safitri",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2025-03-12"
+      }
+    },
+    {
+      "id": "KJR-018",
+      "data": {
+        "id_orang_tua": "f4",
+        "nama": "Sinta Maharani",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2024-07-12"
+      }
+    }
+  ],
+  "kunjungan": [
+    {
+      "id": "KJR-024v0",
+      "data": {
+        "id_balita": "KJR-024",
+        "id_orang_tua": "f1",
+        "id_kader": "k1",
+        "id_jadwal": "j4",
+        "tanggal_ukur": "2026-08-17",
+        "umur_bulan": 21,
+        "berat_badan": 10.3,
+        "tinggi_badan": 84.2,
+        "lingkar_kepala": 47.3,
+        "lingkar_lengan": 15.0,
+        "zscore_bbu": -0.43,
+        "zscore_tbu": 0.17,
+        "zscore_bbtb": -0.77,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-024v1",
+      "data": {
+        "id_balita": "KJR-024",
+        "id_orang_tua": "f1",
+        "id_kader": "k1",
+        "id_jadwal": "j3",
+        "tanggal_ukur": "2026-09-17",
+        "umur_bulan": 22,
+        "berat_badan": 10.6,
+        "tinggi_badan": 85.1,
+        "lingkar_kepala": 47.6,
+        "lingkar_lengan": 15.1,
+        "zscore_bbu": -0.35,
+        "zscore_tbu": 0.16,
+        "zscore_bbtb": -0.67,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-024v2",
+      "data": {
+        "id_balita": "KJR-024",
+        "id_orang_tua": "f1",
+        "id_kader": "k1",
+        "id_jadwal": "j2",
+        "tanggal_ukur": "2026-10-17",
+        "umur_bulan": 23,
+        "berat_badan": 10.9,
+        "tinggi_badan": 85.9,
+        "lingkar_kepala": 47.9,
+        "lingkar_lengan": 15.3,
+        "zscore_bbu": -0.27,
+        "zscore_tbu": 0.12,
+        "zscore_bbtb": -0.55,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-024v3",
+      "data": {
+        "id_balita": "KJR-024",
+        "id_orang_tua": "f1",
+        "id_kader": "k1",
+        "id_jadwal": "j1",
+        "tanggal_ukur": "2026-11-17",
+        "umur_bulan": 24,
+        "berat_badan": 11.2,
+        "tinggi_badan": 86.5,
+        "lingkar_kepala": 48.2,
+        "lingkar_lengan": 15.4,
+        "zscore_bbu": -0.2,
+        "zscore_tbu": 0.24,
+        "zscore_bbtb": -0.56,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-025v0",
+      "data": {
+        "id_balita": "KJR-025",
+        "id_orang_tua": "f1",
+        "id_kader": "k1",
+        "id_jadwal": "j4",
+        "tanggal_ukur": "2026-08-17",
+        "umur_bulan": 27,
+        "berat_badan": 12.3,
+        "tinggi_badan": 88.9,
+        "lingkar_kepala": 48.7,
+        "lingkar_lengan": 15.7,
+        "zscore_bbu": -0.3,
+        "zscore_tbu": -0.22,
+        "zscore_bbtb": -0.33,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-025v1",
+      "data": {
+        "id_balita": "KJR-025",
+        "id_orang_tua": "f1",
+        "id_kader": "k1",
+        "id_jadwal": "j3",
+        "tanggal_ukur": "2026-09-17",
+        "umur_bulan": 28,
+        "berat_badan": 12.5,
+        "tinggi_badan": 89.8,
+        "lingkar_kepala": 48.9,
+        "lingkar_lengan": 15.8,
+        "zscore_bbu": -0.29,
+        "zscore_tbu": -0.19,
+        "zscore_bbtb": -0.33,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-025v2",
+      "data": {
+        "id_balita": "KJR-025",
+        "id_orang_tua": "f1",
+        "id_kader": "k1",
+        "id_jadwal": "j2",
+        "tanggal_ukur": "2026-10-17",
+        "umur_bulan": 29,
+        "berat_badan": 12.8,
+        "tinggi_badan": 90.6,
+        "lingkar_kepala": 49.0,
+        "lingkar_lengan": 15.9,
+        "zscore_bbu": -0.21,
+        "zscore_tbu": -0.17,
+        "zscore_bbtb": -0.22,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-025v3",
+      "data": {
+        "id_balita": "KJR-025",
+        "id_orang_tua": "f1",
+        "id_kader": "k1",
+        "id_jadwal": "j1",
+        "tanggal_ukur": "2026-11-17",
+        "umur_bulan": 30,
+        "berat_badan": 13.0,
+        "tinggi_badan": 91.5,
+        "lingkar_kepala": 49.1,
+        "lingkar_lengan": 16.0,
+        "zscore_bbu": -0.19,
+        "zscore_tbu": -0.13,
+        "zscore_bbtb": -0.23,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-031v0",
+      "data": {
+        "id_balita": "KJR-031",
+        "id_orang_tua": "f2",
+        "id_kader": "k1",
+        "id_jadwal": "j4",
+        "tanggal_ukur": "2026-08-17",
+        "umur_bulan": 21,
+        "berat_badan": 9.2,
+        "tinggi_badan": 79.6,
+        "lingkar_kepala": 46.6,
+        "lingkar_lengan": 13.2,
+        "zscore_bbu": -2.02,
+        "zscore_tbu": -1.93,
+        "zscore_bbtb": -1.48,
+        "status_bbu": "Berat badan kurang",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-031v1",
+      "data": {
+        "id_balita": "KJR-031",
+        "id_orang_tua": "f2",
+        "id_kader": "k1",
+        "id_jadwal": "j3",
+        "tanggal_ukur": "2026-09-17",
+        "umur_bulan": 22,
+        "berat_badan": 9.1,
+        "tinggi_badan": 80.4,
+        "lingkar_kepala": 46.8,
+        "lingkar_lengan": 13.0,
+        "zscore_bbu": -2.26,
+        "zscore_tbu": -1.92,
+        "zscore_bbtb": -1.79,
+        "status_bbu": "Berat badan kurang",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-031v2",
+      "data": {
+        "id_balita": "KJR-031",
+        "id_orang_tua": "f2",
+        "id_kader": "k1",
+        "id_jadwal": "j2",
+        "tanggal_ukur": "2026-10-17",
+        "umur_bulan": 23,
+        "berat_badan": 9.0,
+        "tinggi_badan": 81.2,
+        "lingkar_kepala": 47.0,
+        "lingkar_lengan": 12.8,
+        "zscore_bbu": -2.5,
+        "zscore_tbu": -1.92,
+        "zscore_bbtb": -2.12,
+        "status_bbu": "Berat badan kurang",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi kurang"
+      }
+    },
+    {
+      "id": "KJR-031v3",
+      "data": {
+        "id_balita": "KJR-031",
+        "id_orang_tua": "f2",
+        "id_kader": "k1",
+        "id_jadwal": "j1",
+        "tanggal_ukur": "2026-11-17",
+        "umur_bulan": 24,
+        "berat_badan": 8.6,
+        "tinggi_badan": 82.0,
+        "lingkar_kepala": 47.2,
+        "lingkar_lengan": 12.4,
+        "zscore_bbu": -3.03,
+        "zscore_tbu": -1.67,
+        "zscore_bbtb": -3.08,
+        "status_bbu": "Berat badan sangat kurang",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi buruk"
+      }
+    },
+    {
+      "id": "KJR-032v0",
+      "data": {
+        "id_balita": "KJR-032",
+        "id_orang_tua": "f2",
+        "id_kader": "k1",
+        "id_jadwal": "j4",
+        "tanggal_ukur": "2026-08-17",
+        "umur_bulan": 23,
+        "berat_badan": 10.1,
+        "tinggi_badan": 82.6,
+        "lingkar_kepala": 47.4,
+        "lingkar_lengan": 14.5,
+        "zscore_bbu": -1.48,
+        "zscore_tbu": -1.45,
+        "zscore_bbtb": -1.0,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-032v1",
+      "data": {
+        "id_balita": "KJR-032",
+        "id_orang_tua": "f2",
+        "id_kader": "k1",
+        "id_jadwal": "j3",
+        "tanggal_ukur": "2026-09-17",
+        "umur_bulan": 24,
+        "berat_badan": 10.3,
+        "tinggi_badan": 83.5,
+        "lingkar_kepala": 47.6,
+        "lingkar_lengan": 14.6,
+        "zscore_bbu": -1.45,
+        "zscore_tbu": -1.18,
+        "zscore_bbtb": -1.16,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-032v2",
+      "data": {
+        "id_balita": "KJR-032",
+        "id_orang_tua": "f2",
+        "id_kader": "k1",
+        "id_jadwal": "j2",
+        "tanggal_ukur": "2026-10-17",
+        "umur_bulan": 25,
+        "berat_badan": 10.5,
+        "tinggi_badan": 84.4,
+        "lingkar_kepala": 47.8,
+        "lingkar_lengan": 14.6,
+        "zscore_bbu": -1.42,
+        "zscore_tbu": -1.15,
+        "zscore_bbtb": -1.16,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-032v3",
+      "data": {
+        "id_balita": "KJR-032",
+        "id_orang_tua": "f2",
+        "id_kader": "k1",
+        "id_jadwal": "j1",
+        "tanggal_ukur": "2026-11-17",
+        "umur_bulan": 26,
+        "berat_badan": 10.7,
+        "tinggi_badan": 85.3,
+        "lingkar_kepala": 48.0,
+        "lingkar_lengan": 14.7,
+        "zscore_bbu": -1.38,
+        "zscore_tbu": -1.1,
+        "zscore_bbtb": -1.16,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-040v0",
+      "data": {
+        "id_balita": "KJR-040",
+        "id_orang_tua": "f3",
+        "id_kader": "k1",
+        "id_jadwal": "j4",
+        "tanggal_ukur": "2026-08-17",
+        "umur_bulan": 17,
+        "berat_badan": 8.4,
+        "tinggi_badan": 76.2,
+        "lingkar_kepala": 45.0,
+        "lingkar_lengan": 14.4,
+        "zscore_bbu": -1.47,
+        "zscore_tbu": -1.22,
+        "zscore_bbtb": -1.24,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-040v1",
+      "data": {
+        "id_balita": "KJR-040",
+        "id_orang_tua": "f3",
+        "id_kader": "k1",
+        "id_jadwal": "j3",
+        "tanggal_ukur": "2026-09-17",
+        "umur_bulan": 18,
+        "berat_badan": 8.6,
+        "tinggi_badan": 77.2,
+        "lingkar_kepala": 45.3,
+        "lingkar_lengan": 14.5,
+        "zscore_bbu": -1.44,
+        "zscore_tbu": -1.21,
+        "zscore_bbtb": -1.2,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-040v2",
+      "data": {
+        "id_balita": "KJR-040",
+        "id_orang_tua": "f3",
+        "id_kader": "k1",
+        "id_jadwal": "j2",
+        "tanggal_ukur": "2026-10-17",
+        "umur_bulan": 19,
+        "berat_badan": 8.8,
+        "tinggi_badan": 78.1,
+        "lingkar_kepala": 45.6,
+        "lingkar_lengan": 14.6,
+        "zscore_bbu": -1.42,
+        "zscore_tbu": -1.22,
+        "zscore_bbtb": -1.13,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-040v3",
+      "data": {
+        "id_balita": "KJR-040",
+        "id_orang_tua": "f3",
+        "id_kader": "k1",
+        "id_jadwal": "j1",
+        "tanggal_ukur": "2026-11-17",
+        "umur_bulan": 20,
+        "berat_badan": 9.0,
+        "tinggi_badan": 79.0,
+        "lingkar_kepala": 45.8,
+        "lingkar_lengan": 14.7,
+        "zscore_bbu": -1.4,
+        "zscore_tbu": -1.23,
+        "zscore_bbtb": -1.07,
+        "status_bbu": "Berat badan normal",
+        "status_tbu": "Normal",
+        "status_bbtb": "Gizi baik"
+      }
+    },
+    {
+      "id": "KJR-018v0",
+      "data": {
+        "id_balita": "KJR-018",
+        "id_orang_tua": "f4",
+        "id_kader": "k1",
+        "id_jadwal": "j4",
+        "tanggal_ukur": "2026-08-17",
+        "umur_bulan": 25,
+        "berat_badan": 14.0,
+        "tinggi_badan": 89.5,
+        "lingkar_kepala": 48.2,
+        "lingkar_lengan": 17.2,
+        "zscore_bbu": 1.42,
+        "zscore_tbu": 0.89,
+        "zscore_bbtb": 1.23,
+        "status_bbu": "Risiko berat badan lebih",
+        "status_tbu": "Normal",
+        "status_bbtb": "Berisiko gizi lebih"
+      }
+    },
+    {
+      "id": "KJR-018v1",
+      "data": {
+        "id_balita": "KJR-018",
+        "id_orang_tua": "f4",
+        "id_kader": "k1",
+        "id_jadwal": "j3",
+        "tanggal_ukur": "2026-09-17",
+        "umur_bulan": 26,
+        "berat_badan": 14.3,
+        "tinggi_badan": 90.3,
+        "lingkar_kepala": 48.3,
+        "lingkar_lengan": 17.3,
+        "zscore_bbu": 1.44,
+        "zscore_tbu": 0.86,
+        "zscore_bbtb": 1.28,
+        "status_bbu": "Risiko berat badan lebih",
+        "status_tbu": "Normal",
+        "status_bbtb": "Berisiko gizi lebih"
+      }
+    },
+    {
+      "id": "KJR-018v2",
+      "data": {
+        "id_balita": "KJR-018",
+        "id_orang_tua": "f4",
+        "id_kader": "k1",
+        "id_jadwal": "j2",
+        "tanggal_ukur": "2026-10-17",
+        "umur_bulan": 27,
+        "berat_badan": 14.6,
+        "tinggi_badan": 91.0,
+        "lingkar_kepala": 48.4,
+        "lingkar_lengan": 17.5,
+        "zscore_bbu": 1.46,
+        "zscore_tbu": 0.8,
+        "zscore_bbtb": 1.36,
+        "status_bbu": "Risiko berat badan lebih",
+        "status_tbu": "Normal",
+        "status_bbtb": "Berisiko gizi lebih"
+      }
+    },
+    {
+      "id": "KJR-018v3",
+      "data": {
+        "id_balita": "KJR-018",
+        "id_orang_tua": "f4",
+        "id_kader": "k1",
+        "id_jadwal": "j1",
+        "tanggal_ukur": "2026-11-17",
+        "umur_bulan": 28,
+        "berat_badan": 14.9,
+        "tinggi_badan": 91.8,
+        "lingkar_kepala": 48.5,
+        "lingkar_lengan": 17.6,
+        "zscore_bbu": 1.49,
+        "zscore_tbu": 0.79,
+        "zscore_bbtb": 1.41,
+        "status_bbu": "Risiko berat badan lebih",
+        "status_tbu": "Normal",
+        "status_bbtb": "Berisiko gizi lebih"
+      }
+    }
+  ],
+  "jadwal": [
+    {
+      "id": "j4",
+      "data": {
+        "id_kader": "k1",
+        "tanggal": "2026-08-17",
+        "jam_mulai": "08.00",
+        "jam_selesai": "11.00",
+        "lokasi": "Balai Dusun Krajan",
+        "kegiatan": "Penimbangan & PMT",
+        "pengingat_terkirim": true
+      }
+    },
+    {
+      "id": "j3",
+      "data": {
+        "id_kader": "k1",
+        "tanggal": "2026-09-17",
+        "jam_mulai": "08.00",
+        "jam_selesai": "11.00",
+        "lokasi": "Balai Dusun Krajan",
+        "kegiatan": "Penimbangan & imunisasi",
+        "pengingat_terkirim": true
+      }
+    },
+    {
+      "id": "j2",
+      "data": {
+        "id_kader": "k1",
+        "tanggal": "2026-10-17",
+        "jam_mulai": "08.00",
+        "jam_selesai": "11.00",
+        "lokasi": "Balai Dusun Krajan",
+        "kegiatan": "Penimbangan rutin",
+        "pengingat_terkirim": true
+      }
+    },
+    {
+      "id": "j1",
+      "data": {
+        "id_kader": "k1",
+        "tanggal": "2026-11-17",
+        "jam_mulai": "08.00",
+        "jam_selesai": "11.00",
+        "lokasi": "Balai Dusun Krajan",
+        "kegiatan": "Penimbangan & penyuluhan",
+        "pengingat_terkirim": true
+      }
+    },
+    {
+      "id": "j0",
+      "data": {
+        "id_kader": "k1",
+        "tanggal": "2026-12-17",
+        "jam_mulai": "08.00",
+        "jam_selesai": "11.00",
+        "lokasi": "Balai Dusun Krajan",
+        "kegiatan": "Penimbangan & imunisasi",
+        "pengingat_terkirim": true
+      }
+    },
+    {
+      "id": "jn1",
+      "data": {
+        "id_kader": "k1",
+        "tanggal": "2027-01-17",
+        "jam_mulai": "08.00",
+        "jam_selesai": "11.00",
+        "lokasi": "Balai Dusun Krajan",
+        "kegiatan": "Penimbangan & PMT",
+        "pengingat_terkirim": false
+      }
+    },
+    {
+      "id": "jn2",
+      "data": {
+        "id_kader": "k1",
+        "tanggal": "2027-02-17",
+        "jam_mulai": "08.00",
+        "jam_selesai": "11.00",
+        "lokasi": "Balai Dusun Krajan",
+        "kegiatan": "Penimbangan rutin",
+        "pengingat_terkirim": false
+      }
+    }
+  ],
+  "artikel": [
+    {
+      "id": "a1",
+      "data": {
+        "id_bidan": "b1",
+        "nama_penulis": "Bidan Ratna Sari",
+        "judul": "MP-ASI Kaya Protein untuk Cegah Stunting",
+        "kategori": "Gizi",
+        "isi": "Mulai usia 6 bulan, ASI saja tidak lagi mencukupi kebutuhan energi dan zat besi anak. MP-ASI yang tepat, terutama yang mengandung protein hewani, membantu mencegah stunting.\n\nSumber protein hewani yang mudah didapat: telur ayam, ikan lele, ikan kembung, ayam dan hati ayam.\n\nBerikan MP-ASI 2 sampai 3 kali sehari ditambah 1 sampai 2 kali makanan selingan, dengan tekstur yang naik bertahap sesuai usia anak.",
+        "gambar_sampul": "asset:gizi-1",
+        "status": "terbit",
+        "tanggal_terbit": {
+          "__waktu": "2026-10-24T00:00:00.000"
+        },
+        "dibaca": 84,
+        "dibuat_pada": {
+          "__waktu": "2026-10-23T00:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "a2",
+      "data": {
+        "id_bidan": "b1",
+        "nama_penulis": "Bidan Ratna Sari",
+        "judul": "Menu PMT Lokal: Murah, Bergizi, Disukai Anak",
+        "kategori": "PMT",
+        "isi": "Bahan lokal seperti telur, ikan lele, tempe dan daun kelor adalah sumber gizi yang terjangkau dan mudah didapat di sekitar kita.\n\nContoh menu: bubur beras dengan hati ayam dan daun kelor, atau nasi lembek dengan pepes ikan kembung. Sajikan dalam porsi kecil tapi sering, 2 sampai 3 kali sehari.",
+        "gambar_sampul": "asset:pmt-2",
+        "status": "terbit",
+        "tanggal_terbit": {
+          "__waktu": "2026-11-07T00:00:00.000"
+        },
+        "dibaca": 51,
+        "dibuat_pada": {
+          "__waktu": "2026-11-06T00:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "a3",
+      "data": {
+        "id_bidan": "b1",
+        "nama_penulis": "Bidan Ratna Sari",
+        "judul": "Jadwal Imunisasi Balita yang Perlu Diingat",
+        "kategori": "Imunisasi",
+        "isi": "Imunisasi dasar lengkap melindungi anak dari penyakit yang bisa dicegah. Catat tanggalnya agar tidak terlewat.\n\nBawa buku KIA setiap datang ke Posyandu agar kader dapat mencatat imunisasi yang sudah diterima.",
+        "gambar_sampul": "asset:imunisasi-3",
+        "status": "terbit",
+        "tanggal_terbit": {
+          "__waktu": "2026-11-22T00:00:00.000"
+        },
+        "dibaca": 37,
+        "dibuat_pada": {
+          "__waktu": "2026-11-21T00:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "a4",
+      "data": {
+        "id_bidan": "b1",
+        "nama_penulis": "Bidan Ratna Sari",
+        "judul": "Stimulasi Anak Usia 2 Tahun di Rumah",
+        "kategori": "Stimulasi",
+        "isi": "Aktivitas sederhana sehari-hari membantu perkembangan gerak dan bahasa anak usia dua tahun.\n\nAjak anak menyusun balok, menyebut nama benda di rumah, bernyanyi sambil bertepuk tangan, dan membaca buku bergambar bersama setiap hari.",
+        "gambar_sampul": "asset:stimulasi-1",
+        "status": "terbit",
+        "tanggal_terbit": {
+          "__waktu": "2026-12-14T00:00:00.000"
+        },
+        "dibaca": 12,
+        "dibuat_pada": {
+          "__waktu": "2026-12-13T00:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "a5",
+      "data": {
+        "id_bidan": "b1",
+        "nama_penulis": "Bidan Ratna Sari",
+        "judul": "Tanda Anak Perlu Dibawa ke Puskesmas",
+        "kategori": "Gizi",
+        "isi": "Bawa anak ke Puskesmas bila berat badannya tidak naik dua kali berturut-turut, anak tampak sangat kurus, atau anak sulit makan dan minum.",
+        "gambar_sampul": "asset:gizi-3",
+        "status": "draf",
+        "tanggal_terbit": null,
+        "dibaca": 0,
+        "dibuat_pada": {
+          "__waktu": "2026-12-16T00:00:00.000"
+        }
+      }
+    }
+  ],
+  "notifikasi": [
+    {
+      "id": "n1",
+      "data": {
+        "id_penerima": "b1",
+        "jenis": "gizi_buruk",
+        "id_kunjungan": "KJR-031v3",
+        "id_jadwal": null,
+        "id_artikel": null,
+        "judul": "Peringatan gizi buruk",
+        "pesan": "Rizky Pratama (24 bulan): hasil penimbangan 17 Nov 2026 menunjukkan gizi buruk (BB/TB −3,1).",
+        "sudah_dibaca": false,
+        "dibuat_pada": {
+          "__waktu": "2026-11-17T09:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "n1o",
+      "data": {
+        "id_penerima": "f2",
+        "jenis": "gizi_buruk",
+        "id_kunjungan": "KJR-031v3",
+        "id_jadwal": null,
+        "id_artikel": null,
+        "judul": "Hasil penimbangan Rizky perlu perhatian",
+        "pesan": "Berat badan Rizky sangat kurang dibanding tingginya. Bidan sudah diberi tahu. Silakan bicarakan dengan bidan atau kader.",
+        "sudah_dibaca": false,
+        "dibuat_pada": {
+          "__waktu": "2026-11-17T09:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "n2",
+      "data": {
+        "id_penerima": "f1",
+        "jenis": "pengingat_jadwal",
+        "id_kunjungan": null,
+        "id_jadwal": "j0",
+        "id_artikel": null,
+        "judul": "Pengingat: Posyandu besok",
+        "pesan": "Penimbangan & imunisasi, Kamis, 17 Desember pukul 08.00–11.00 di Balai Dusun Krajan.",
+        "sudah_dibaca": false,
+        "dibuat_pada": {
+          "__waktu": "2026-12-16T16:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "n3",
+      "data": {
+        "id_penerima": "f1",
+        "jenis": "artikel_baru",
+        "id_kunjungan": null,
+        "id_jadwal": null,
+        "id_artikel": "a4",
+        "judul": "Artikel baru dari bidan",
+        "pesan": "Stimulasi Anak Usia 2 Tahun di Rumah",
+        "sudah_dibaca": false,
+        "dibuat_pada": {
+          "__waktu": "2026-12-14T10:00:00.000"
+        }
+      }
+    },
+    {
+      "id": "n4",
+      "data": {
+        "id_penerima": "f1",
+        "jenis": "jadwal_baru",
+        "id_kunjungan": null,
+        "id_jadwal": "jn2",
+        "id_artikel": null,
+        "judul": "Jadwal Posyandu baru",
+        "pesan": "Penimbangan rutin, Rabu, 17 Februari 2027 pukul 08.00–11.00.",
+        "sudah_dibaca": true,
+        "dibuat_pada": {
+          "__waktu": "2026-12-12T13:00:00.000"
+        }
+      }
+    }
+  ]
+}

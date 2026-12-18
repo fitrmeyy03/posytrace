@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
-import '../models/growth_status.dart';
+import '../gizi/status_gizi.dart';
 import '../theme/app_theme.dart';
 import 'app_widgets.dart';
 
@@ -145,7 +145,7 @@ class MascotSpeech extends StatelessWidget {
 
 /// Ringkasan status gizi dengan maskot yang menyesuaikan kondisi anak.
 class MascotStatusNote extends StatelessWidget {
-  final GrowthStatus status;
+  final LabelGizi status;
   final String childName;
   final String? message;
 
@@ -158,7 +158,7 @@ class MascotStatusNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNormal = status == GrowthStatus.normal;
+    final isNormal = status.normal;
     final firstName = childName.split(' ').first;
     final note = message ??
         (isNormal
@@ -187,11 +187,11 @@ class MascotStatusNote extends StatelessWidget {
                         isNormal ? 'Status gizi baik' : 'Perlu perhatian',
                         style: AppText.title.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: status.color,
+                          color: status.nada.color,
                         ),
                       ),
                     ),
-                    StatusChip(status, compact: true),
+                    StatusChip.gizi(status, compact: true),
                   ],
                 ),
                 const SizedBox(height: 4),

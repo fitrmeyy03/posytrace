@@ -1,142 +1,93 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/data/demo_data.dart';
 import '../../../../core/theme/app_layout.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_widgets.dart';
+import '../../../../core/widgets/posy_widgets.dart';
+import '../../../../data/app_state.dart';
+import '../../../parent/presentation/pages/schedule_page.dart';
+import '../widgets/bersama.dart';
 
-/// Notifikasi — hasil kunjungan, pengingat jadwal, dan artikel baru.
-class NotificationsPage extends StatefulWidget {
+/// Daftar notifikasi pengguna yang sedang masuk.
+class NotificationsPage extends StatelessWidget {
   const NotificationsPage({super.key});
 
   @override
-  State<NotificationsPage> createState() => _NotificationsPageState();
-}
-
-class _NotificationsPageState extends State<NotificationsPage> {
-  late final List<NotificationRecord> _items = [...DemoData.notifications];
-
-  void _open(NotificationRecord item) {
-    setState(() {
-      final i = _items.indexOf(item);
-      _items[i] = NotificationRecord(
-        item.title,
-        item.body,
-        isNew: false,
-        kind: item.kind,
-      );
-    });
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _icon(item.kind),
-                const SizedBox(width: 12),
-                Expanded(child: Text(item.title, style: AppText.h3)),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.gapSm),
-            Text(item.body, style: AppText.body.copyWith(
-              color: AppColors.textSecondary,
-            )),
-            const SizedBox(height: AppSpacing.gapLg),
-            AppButton(
-              'Tutup',
-              variant: AppButtonVariant.secondary,
-              expanded: true,
-              onPressed: () => Navigator.pop(context),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _icon(NotificationKind kind) {
-    final (icon, color, bg) = switch (kind) {
-      NotificationKind.result => (
-          Icons.check_circle_outline_rounded,
-          AppColors.statusNormal,
-          AppColors.statusNormalBg
-        ),
-      NotificationKind.article => (
-          Icons.menu_book_outlined,
-          AppColors.deepOrange,
-          AppColors.tint
-        ),
-      NotificationKind.schedule => (
-          Icons.event_available_outlined,
-          AppColors.primary,
-          AppColors.tint
-        ),
-    };
-    return Container(
-      width: 42,
-      height: 42,
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Icon(icon, size: 20, color: color),
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final newItems = _items.where((n) => n.isNew).toList();
-    final oldItems = _items.where((n) => !n.isNew).toList();
+    final app = context.app;
+    final semua = app.notifikasiSaya;
+    final baru = semua.where((n) => !n.sudahDibaca).toList();
+    final lama = semua.where((n) => n.sudahDibaca).toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: const AppBarHeader(title: 'Notifikasi'),
+      appBar: AppBarHeader(
+        title: 'Notifikasi',
+        action: baru.isEmpty
+            ? null
+            : TextButton(
+                onPressed: () => lakukan(context, app.tandaiSemuaDibaca),
+                child: Text('Tandai dibaca', style: AppText.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.deepOrange)),
+              ),
+      ),
       body: ListView(
         padding: AppSpacing.pagePadding,
         children: [
-          Row(
-            children: [
-              Text(
-                '${newItems.length} baru',
-                style: AppText.caption.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.deepOrange,
-                ),
-              ),
-            ],
-          ),
+          Text('${baru.length} baru', style: AppText.caption),
           const SizedBox(height: AppSpacing.gapSm),
-          if (newItems.isNotEmpty) ...[
-            Text('BARU', style: AppText.label),
-            const SizedBox(height: AppSpacing.gapXs),
-            ...newItems.map((n) => _tile(n)),
+          if (baru.isNotEmpty) ...[
+            Text('BARU', style: AppText.label.copyWith(fontSize: 10)),
+            const SizedBox(height: 6),
+            for (final n in baru) _NotifTile(n),
           ],
-          if (oldItems.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.gapMd),
-            Text('SEBELUMNYA', style: AppText.label),
-            const SizedBox(height: AppSpacing.gapXs),
-            ...oldItems.map((n) => _tile(n)),
+          if (lama.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.gapSm),
+            Text('SEBELUMNYA', style: AppText.label.copyWith(fontSize: 10)),
+            const SizedBox(height: 6),
+            for (final n in lama) _NotifTile(n),
           ],
+          if (semua.isEmpty)
+            const EmptyState(
+              icon: Icons.notifications_none_rounded,
+              title: 'Belum ada notifikasi',
+              subtitle: 'Kabar penting dari posyandu akan muncul di sini.',
+            ),
         ],
       ),
     );
   }
+}
 
-  Widget _tile(NotificationRecord n) {
+class _NotifTile extends StatelessWidget {
+  final Notifikasi n;
+  const _NotifTile(this.n);
+
+  @override
+  Widget build(BuildContext context) {
+    final bahaya = n.jenis == JenisNotifikasi.giziBuruk;
+    final ikon = switch (n.jenis) {
+      JenisNotifikasi.giziBuruk => Icons.warning_amber_rounded,
+      JenisNotifikasi.artikelBaru => Icons.menu_book_outlined,
+      _ => Icons.event_outlined,
+    };
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 8),
       child: AppCard(
-        padding: const EdgeInsets.all(14),
-        onTap: () => _open(n),
+        onTap: () => _buka(context),
+        padding: const EdgeInsets.all(12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _icon(n.kind),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: bahaya ? AppColors.statusSevereBg : AppColors.tint,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+              child: Icon(ikon, size: 20, color: bahaya ? AppColors.statusSevere : AppColors.deepOrange),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -144,22 +95,19 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(n.title, style: AppText.title),
-                      ),
-                      if (n.isNew)
+                      Expanded(child: Text(n.judul, style: AppText.title)),
+                      if (!n.sudahDibaca)
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            shape: BoxShape.circle,
-                          ),
+                          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 3),
-                  Text(n.body, style: AppText.caption),
+                  const SizedBox(height: 2),
+                  Text(n.pesan, style: AppText.caption.copyWith(height: 1.4)),
+                  const SizedBox(height: 2),
+                  Text(fWaktuNotif(n.dibuatPada, context.app.sekarang), style: AppText.caption.copyWith(fontSize: 11, color: AppColors.textMuted)),
                 ],
               ),
             ),
@@ -167,5 +115,68 @@ class _NotificationsPageState extends State<NotificationsPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _buka(BuildContext context) async {
+    final app = context.appBaca;
+    if (!n.sudahDibaca) await lakukan(context, () => app.tandaiDibaca(n));
+    if (!context.mounted) return;
+    final ortu = app.saya?.peran == Peran.orangTua;
+    final aksi = switch (n.jenis) {
+      JenisNotifikasi.giziBuruk => ortu ? 'Lihat perkembangan' : 'Lihat detail balita',
+      JenisNotifikasi.artikelBaru => 'Baca artikel',
+      _ => 'Lihat jadwal',
+    };
+    await tampilkanLembar<void>(
+      context,
+      builder: (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            switch (n.jenis) {
+              JenisNotifikasi.giziBuruk => 'PERINGATAN',
+              JenisNotifikasi.artikelBaru => 'ARTIKEL',
+              _ => 'JADWAL',
+            },
+            style: AppText.label.copyWith(fontSize: 10, color: AppColors.deepOrange),
+          ),
+          const SizedBox(height: 4),
+          Text(n.judul, style: AppText.h2),
+          const SizedBox(height: 6),
+          Text(n.pesan, style: AppText.caption.copyWith(height: 1.5)),
+          const SizedBox(height: 4),
+          Text(fWaktuNotif(n.dibuatPada, context.app.sekarang), style: AppText.caption.copyWith(fontSize: 11, color: AppColors.textMuted)),
+          const SizedBox(height: 16),
+          AppButton(aksi, expanded: true, onPressed: () {
+            Navigator.pop(ctx);
+            _ikuti(context, ortu);
+          }),
+          const SizedBox(height: 8),
+          AppButton('Tutup', expanded: true, variant: AppButtonVariant.ghost, onPressed: () => Navigator.pop(ctx)),
+        ],
+      ),
+    );
+  }
+
+  void _ikuti(BuildContext context, bool ortu) {
+    final app = context.appBaca;
+    switch (n.jenis) {
+      case JenisNotifikasi.giziBuruk:
+        final k = n.idKunjungan == null ? null : app.kunjunganById(n.idKunjungan!);
+        if (k == null || app.balitaById(k.idBalita) == null) {
+          showAppSnackBar(context, 'Data balita tidak ditemukan.');
+          return;
+        }
+        ortu ? bukaPerkembangan(context, k.idBalita) : bukaDetailBalita(context, k.idBalita);
+      case JenisNotifikasi.artikelBaru:
+        if (n.idArtikel == null || app.artikelById(n.idArtikel!) == null) {
+          showAppSnackBar(context, 'Artikel sudah dihapus.');
+          return;
+        }
+        bukaArtikel(context, n.idArtikel!);
+      case JenisNotifikasi.jadwalBaru:
+      case JenisNotifikasi.pengingatJadwal:
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const SchedulePage(denganKembali: true)));
+    }
   }
 }

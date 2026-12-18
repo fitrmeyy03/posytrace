@@ -1,0 +1,10 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "artikel",
+      "fieldPath": "isi",
+      "indexes": []
+    }
+  ]
+}

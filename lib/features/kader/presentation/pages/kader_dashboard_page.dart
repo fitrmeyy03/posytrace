@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/data/demo_data.dart';
-import '../../../../core/models/user_role.dart';
-import '../../../../features/shared/presentation/pages/notifications_page.dart';
 import '../../../../core/theme/app_layout.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_mascot.dart';
 import '../../../../core/widgets/app_widgets.dart';
+import '../../../../core/widgets/posy_widgets.dart';
+import '../../../../data/app_state.dart';
+import '../../../shared/presentation/widgets/bersama.dart';
+import 'children_page.dart';
+import 'kader_schedule_page.dart';
 import 'record_visit_page.dart';
 
-/// Beranda Kader â€” jadwal hari ini, ringkasan, balita perlu perhatian.
+/// Beranda Kader: sesi posyandu, ringkasan, balita perlu perhatian.
 class KaderDashboardPage extends StatelessWidget {
   final void Function(int)? onTabChange;
 
@@ -17,118 +19,89 @@ class KaderDashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final app = context.app;
+    final u = app.saya;
+    final nx = app.jadwalBerikutnya;
+    final hariIni = nx != null && samaHari(nx.tanggal, app.hariIni);
+    final perhatian = app.perluPerhatian;
+    final terbaru = <Balita>[];
+    for (final k in app.kunjunganTerbaru) {
+      final b = app.balitaById(k.idBalita);
+      if (b != null && !terbaru.contains(b)) terbaru.add(b);
+      if (terbaru.length == 3) break;
+    }
+
     return AppScaffold(
-      fab: AppFab(
-        semanticsLabel: 'Mulai pencatatan kunjungan',
-        onTap: () => _startVisit(context),
-      ),
       children: [
         PageHeading(
-          title: 'Halo, ${UserRole.kader.firstName}',
-          subtitle: UserRole.kader.unitLabel,
-          leading: const AppAvatar(initial: 'S', size: 44),
+          title: 'Halo, ${u?.namaPendek ?? ''}',
+          subtitle: fPanjang(app.hariIni),
+          leading: AppAvatar(initial: u?.inisial ?? '?', size: 44),
           mascot: const AppMascot(size: 56),
-          action: _NotificationBell(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const NotificationsPage()),
-            ),
-          ),
+          action: TombolNotifikasi(onPressed: () => bukaNotifikasi(context)),
         ),
         const SizedBox(height: AppSpacing.gapLg),
-        HeroCard(
-          label: 'Posyandu hari ini',
-          title: DemoData.today,
-          subtitle: '${DemoData.posyanduAddress} Â· 08.00â€“11.00',
-          action: HeroOutlinedButton(
-            'Mulai Pencatatan',
-            onPressed: () => _startVisit(context),
-          ),
-        ),
+        if (nx != null)
+          GestureDetector(
+            onTap: () => bukaLembarJadwal(context, nx),
+            child: HeroCard(
+              label: hariIni ? 'Sesi hari ini' : 'Sesi berikutnya',
+              title: '${app.namaPosyandu} · ${fPendek(nx.tanggal)}',
+              subtitle: '${nx.kegiatan}\n${nx.lokasi} · ${nx.jam}',
+              action: hariIni
+                  ? HeroOutlinedButton('Mulai Pencatatan', onPressed: () => _catat(context))
+                  : HeroOutlinedButton('Lihat jadwal', onPressed: () => onTabChange?.call(2)),
+            ),
+          )
+        else
+          InfoNote('Belum ada jadwal posyandu berikutnya. Tambahkan di menu Jadwal.',
+              tinted: true),
+        if (!hariIni) ...[
+          const SizedBox(height: AppSpacing.gapSm),
+          AppButton.secondary('Catat kunjungan', icon: Icons.add_rounded, expanded: true, onPressed: () => _catat(context)),
+        ],
         const SizedBox(height: AppSpacing.gapMd),
-        const Row(
+        Text('RINGKASAN BULAN INI', style: AppText.label.copyWith(fontSize: 10)),
+        const SizedBox(height: AppSpacing.gapXs),
+        Row(
           children: [
-            Expanded(
-              child: StatTile(value: '48', label: 'Balita terdaftar'),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: StatTile(value: '36', label: 'Kunjungan bulan ini'),
-            ),
+            Expanded(child: StatTile(value: '${app.semuaBalita.length}', label: 'Balita terdaftar')),
+            const SizedBox(width: 12),
+            Expanded(child: StatTile(value: '${app.kunjunganBulanIni}', label: 'Kunjungan tercatat')),
           ],
         ),
         const SizedBox(height: AppSpacing.gapLg),
-        const SectionTitle('Perlu Perhatian'),
-        const SizedBox(height: AppSpacing.gapSm),
-        ...DemoData.needAttention.take(3).map(
-              (child) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: ChildTile(
-                  name: child.name,
-                  meta: '${child.ageMonths} bulan Â· BB/U '
-                      '${child.zWeightAge.toStringAsFixed(1).replaceAll('.', ',')}',
-                  status: child.status,
-                  onTap: () => _openChild(context, child.name),
-                ),
-              ),
-            ),
-        const SizedBox(height: AppSpacing.gapXs),
-        const SectionTitle('Terakhir Dicatat', actionLabel: 'Lihat semua'),
-        const SizedBox(height: AppSpacing.gapSm),
-        ...DemoData.children.take(2).map(
-              (child) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: ChildTile(
-                  name: child.name,
-                  meta: '${child.gender} Â· ${child.ageMonths} bulan',
-                  status: child.status,
-                  onTap: () => _openChild(context, child.name),
-                ),
-              ),
-            ),
-      ],
-    );
-  }
-
-  void _startVisit(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const RecordVisitPage()),
-    );
-  }
-
-  void _openChild(BuildContext context, String name) {
-    Navigator.pushNamed(context, '/child-detail', arguments: name);
-  }
-}
-
-class _NotificationBell extends StatelessWidget {
-  final VoidCallback onTap;
-  const _NotificationBell({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        IconButton(
-          onPressed: onTap,
-          icon: const Icon(Icons.notifications_none_rounded, size: 24),
-          tooltip: 'Notifikasi',
-        ),
-        Positioned(
-          right: 10,
-          top: 8,
-          child: Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
+        SectionTitle(
+          'Perlu perhatian (${perhatian.length})',
+          actionLabel: 'Semua balita',
+          onAction: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ChildrenPage(judul: 'Daftar Balita', denganKembali: true)),
           ),
         ),
+        const SizedBox(height: AppSpacing.gapSm),
+        if (perhatian.isEmpty)
+          AppCard(padding: const EdgeInsets.all(14), child: Text('Tidak ada balita yang perlu perhatian.', style: AppText.caption)),
+        for (final b in perhatian) BarisBalita(b),
+        const SizedBox(height: AppSpacing.gapXs),
+        const SectionTitle('Aktivitas terakhir'),
+        const SizedBox(height: AppSpacing.gapSm),
+        if (terbaru.isEmpty)
+          AppCard(padding: const EdgeInsets.all(14), child: Text('Belum ada kunjungan tercatat.', style: AppText.caption)),
+        for (final b in terbaru) BarisBalita(b, tampilkanStatus: false),
       ],
     );
   }
+
+  void _catat(BuildContext context) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const RecordVisitPage()));
+  }
 }
+
+/// Lembar jadwal kader dengan aksi catat dan ubah.
+Future<void> bukaLembarJadwal(BuildContext context, Jadwal j) => lembarJadwalKader(
+      context,
+      j,
+      onCatat: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RecordVisitPage())),
+      onUbah: () => Navigator.push(context, MaterialPageRoute(builder: (_) => JadwalFormPage(jadwal: j))),
+    );

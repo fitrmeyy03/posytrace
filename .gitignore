@@ -46,3 +46,7 @@ app.*.map.json
 
 # Local tooling config
 .commandcode/
+
+# Kunci akun layanan Firebase (jangan di-commit)
+*-firebase-adminsdk-*.json
+service-account*.json

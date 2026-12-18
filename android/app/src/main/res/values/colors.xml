@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sama dengan AppColors.primary (#F97316) supaya splash native
+         menyambung mulus ke splash Flutter tanpa kedip putih. -->
+    <color name="splash_background">#F97316</color>
+</resources>

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/models/user_role.dart';
 import '../../../../features/shared/presentation/pages/profile_page.dart';
 import '../../../../core/widgets/app_widgets.dart';
-import 'children_page.dart';
+import 'parents_page.dart';
 import 'kader_dashboard_page.dart';
 import 'kader_schedule_page.dart';
 
-/// Shell Kader â€” 4 menu bawah: Beranda, Balita, Jadwal, Profil.
+/// Shell Kader: 4 menu bawah: Beranda, Orang Tua, Jadwal, Profil.
 class KaderMainShell extends StatefulWidget {
   const KaderMainShell({super.key});
 
@@ -22,14 +21,14 @@ class _KaderMainShellState extends State<KaderMainShell> {
 
   late final List<Widget> _pages = [
     KaderDashboardPage(onTabChange: _switchTab),
-    const ChildrenPage(),
+    const ParentsPage(),
     const KaderSchedulePage(),
-    const ProfilePage(role: UserRole.kader),
+    const ProfilePage(),
   ];
 
   static const _items = [
     AppNavItem('Beranda', Icons.home_outlined, Icons.home_rounded),
-    AppNavItem('Balita', Icons.people_outline, Icons.people_rounded),
+    AppNavItem('Orang Tua', Icons.groups_outlined, Icons.groups_rounded),
     AppNavItem('Jadwal', Icons.calendar_today_outlined, Icons.calendar_month),
     AppNavItem('Profil', Icons.person_outline, Icons.person_rounded),
   ];

@@ -5,15 +5,22 @@ skripsi. Satu aplikasi dengan tiga peran pengguna:
 
 | Peran | Fokus layar |
 | --- | --- |
-| Orang tua | Dashboard anak, riwayat pengukuran, grafik pertumbuhan, jadwal posyandu, artikel edukasi |
-| Kader | Data orang tua dan anak, pencatatan kunjungan, jadwal posyandu |
-| Bidan | Dashboard pemantauan, surveilans status gizi, kelola kader, kelola Posyandu, artikel |
+| Orang tua | Beranda anak (kartu bisa digeser), perkembangan anak (grafik garis + riwayat), jadwal, artikel, notifikasi |
+| Kader | Data orang tua dan balita, catat kunjungan (BB, TB, lingkar kepala, LiLA), jadwal posyandu |
+| Bidan | Pemantauan status gizi, kelola akun kader, artikel edukasi |
+
+Aplikasi dipakai untuk satu Posyandu: **Posyandu Kejora**. Status gizi dihitung dengan
+Z-score WHO untuk BB/U, TB/U dan BB/TB dengan label Permenkes No. 2 Tahun 2020; LiLA dicatat
+dan ditampilkan saja.
 
 ## Status
 
-Masih tahap pengembangan. Seluruh data masih berasal dari data dummy di
-`lib/core/data/demo_data.dart` dan `lib/core/models/child_profile.dart`; belum ada
-backend, autentikasi nyata, maupun penyimpanan lokal.
+Siap dipakai dengan Firebase paket Spark yang gratis (Authentication dan Firestore), tanpa
+Cloud Functions. Notifikasi dibuat oleh HP pengguna sendiri: pengingat jadwal H-1 pukul 16.00
+dijadwalkan di HP orang tua, dan notifikasi lain dicek di latar belakang kira-kira tiap 15 menit.
+Selama `lib/firebase_options.dart` belum dibuat dengan `flutterfire configure`, aplikasi
+berjalan dalam **Mode contoh**: data contoh di HP, tanpa internet. Akun contoh (sandi
+`posytrace`): kader 081234567890, orang tua 081398765432, bidan 081211112222.
 
 ## Menjalankan
 
@@ -21,35 +28,31 @@ Prasyarat: Flutter 3.38.3 (Dart 3.10.1) atau lebih baru.
 
 ```bash
 flutter pub get
-flutter run
+flutter run                       # Mode contoh bila Firebase belum dikonfigurasi
+flutter build apk --release       # file APK di build/app/outputs/flutter-apk/
 ```
+
+Menghubungkan ke Firebase, data awal dan aturan keamanan dijelaskan di
+[docs/backend.md](docs/backend.md).
 
 ## Pengujian
 
 ```bash
 flutter analyze
 flutter test
+cd backend && npm install && npm run uji     # aturan keamanan Firestore (emulator)
 ```
 
 ## Struktur proyek
 
 ```
 lib/
-├── main.dart                 # entry point + daftar route
-├── core/                     # dipakai lintas fitur, tanpa halaman
-│   ├── constants/            # konstanta (warna, dsb.)
-│   ├── data/                 # data dummy (sementara)
-│   ├── models/               # model data
-│   ├── theme/                # tema, spacing, layout
-│   └── widgets/              # widget yang dipakai ulang
-└── features/                 # per fitur / per peran
-    ├── auth/
-    ├── onboarding/
-    ├── parent/
-    ├── kader/
-    ├── midwife/
-    └── shared/               # halaman lintas peran (profil, notifikasi, grafik)
-        └── presentation/pages/
+├── main.dart, bootstrap.dart # entry point, pemilihan backend
+├── core/                     # tema, warna, widget, perhitungan status gizi WHO
+├── data/                     # model, AppState, FirebaseBackend, DemoBackend
+└── features/                 # halaman per peran: auth, onboarding, parent, kader, midwife, shared
+backend/                      # skrip data awal + uji aturan di emulator
+firestore.rules               # aturan keamanan Firestore
 ```
 
 Penjelasan lengkap dan aturan penempatan kode ada di [docs/architecture.md](docs/architecture.md).

@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/data/demo_data.dart';
-import '../../../../core/models/growth_status.dart';
-import '../../../../core/models/user_role.dart';
-import '../../../../features/shared/presentation/pages/growth_chart_page.dart';
-import '../../../../features/shared/presentation/pages/notifications_page.dart';
 import '../../../../core/theme/app_layout.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_mascot.dart';
 import '../../../../core/widgets/app_widgets.dart';
-import 'measurement_history_page.dart';
+import '../../../../data/app_state.dart';
+import '../../../shared/presentation/widgets/bersama.dart';
+import 'schedule_page.dart';
 
-/// Beranda Orang Tua â€” kartu anak digeser seperti kartu bank.
+/// Beranda Orang Tua: kartu anak digeser seperti kartu bank.
 class DashboardPage extends StatefulWidget {
   final void Function(int)? onTabChange;
   const DashboardPage({super.key, this.onTabChange});
@@ -31,183 +28,174 @@ class _DashboardPageState extends State<DashboardPage> {
     super.dispose();
   }
 
-  void _openHistory(String childName) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => MeasurementHistoryPage(childName: childName),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final children = DemoData.dewiChildren;
-    final child = children[_index.clamp(0, children.length - 1)];
+    final app = context.app;
+    final anak = app.anakSaya;
+    final saya = app.saya;
+    final nx = app.jadwalBerikutnya;
 
     return AppScaffold(
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'PosyTrace',
-                style: AppText.h2.copyWith(color: AppColors.deepOrange),
-              ),
-            ),
-            IconButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const NotificationsPage()),
-              ),
-              icon: const Icon(Icons.notifications_none_rounded, size: 24),
-              color: AppColors.textPrimary,
-              tooltip: 'Notifikasi',
-            ),
-          ],
-        ),
+        const BarisAtasBeranda(),
         const SizedBox(height: AppSpacing.gapXs),
-        Text(
-          'Halo, ${UserRole.parent.firstName}',
-          style: AppText.h1.copyWith(fontSize: 24),
-        ),
+        Text('Halo, ${saya?.namaPendek ?? ''}', style: AppText.h1.copyWith(fontSize: 24)),
         const SizedBox(height: 2),
         Text('Pantau tumbuh kembang anak Anda', style: AppText.caption),
         const SizedBox(height: AppSpacing.gapMd),
-        Row(
-          children: [
-            Text(
-              'ANAK SAYA',
-              style: AppText.label.copyWith(fontSize: 10),
-            ),
-            const Spacer(),
-            Text(
-              '${children.length} ANAK  Â·  GESER',
-              style: AppText.label.copyWith(
-                fontSize: 10,
-                color: AppColors.textMuted,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.gapSm),
-        SizedBox(
-          height: 226,
-          child: PageView.builder(
-            controller: _controller,
-            padEnds: false,
-            itemCount: children.length,
-            onPageChanged: (i) => setState(() => _index = i),
-            itemBuilder: (context, i) => Padding(
-              padding: const EdgeInsets.only(right: 14),
-              child: _ChildCard(
-                child: children[i],
-                onChart: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => GrowthChartPage(
-                      childName: children[i].name,
-                      role: UserRole.parent,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.gapSm),
-        Text(
-          'â€¹   Geser kartu untuk melihat anak berikutnya   â€º',
-          textAlign: TextAlign.center,
-          style: AppText.caption.copyWith(fontSize: 11),
-        ),
-        const SizedBox(height: 6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < children.length; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: i == _index ? AppColors.primary : AppColors.border,
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.gapMd),
-        const _ScheduleCard(),
-        const SizedBox(height: AppSpacing.gapMd),
-        SectionTitle(
-          'Kunjungan terakhir',
-          actionLabel: 'Lihat riwayat  â€º',
-          onAction: () => _openHistory(child.name),
-        ),
-        const SizedBox(height: AppSpacing.gapXs),
-        AppCard(
-          padding: const EdgeInsets.all(14),
-          onTap: () => _openHistory(child.name),
-          child: Row(
+        if (anak.isEmpty)
+          const InfoNote('Belum ada anak yang terhubung ke akun ini. Minta kader posyandu menghubungkan data anak Anda.')
+        else ...[
+          Row(
             children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                ),
+              Text('ANAK SAYA', style: AppText.label.copyWith(fontSize: 10)),
+              const Spacer(),
+              Text(
+                anak.length > 1 ? '${anak.length} ANAK  ·  GESER' : '1 ANAK',
+                style: AppText.label.copyWith(fontSize: 10, color: AppColors.textMuted),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${child.lastVisit}  Â·  ${child.ageLabel}',
-                      style: AppText.caption.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'BB ${_num(child.weight)} kg   Â·   '
-                      'TB ${_num(child.height)} cm',
-                      style: AppText.caption.copyWith(fontSize: 11),
-                    ),
-                  ],
-                ),
-              ),
-              if (child.weightGain > 0)
-                Text(
-                  'â†‘ ${_num(child.weightGain)} kg',
-                  style: AppText.caption.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.statusNormal,
-                  ),
-                ),
             ],
           ),
-        ),
+          const SizedBox(height: AppSpacing.gapSm),
+          SizedBox(
+            height: 226,
+            child: PageView.builder(
+              controller: _controller,
+              padEnds: false,
+              itemCount: anak.length,
+              onPageChanged: (i) => setState(() => _index = i),
+              itemBuilder: (context, i) => Padding(
+                padding: EdgeInsets.only(right: anak.length > 1 ? 14 : 0),
+                child: _ChildCard(
+                  balita: anak[i],
+                  onChart: () => bukaPerkembangan(context, anak[i].id),
+                ),
+              ),
+            ),
+          ),
+          if (anak.length > 1) ...[
+            const SizedBox(height: AppSpacing.gapSm),
+            Text(
+              '‹   Geser kartu untuk melihat anak berikutnya   ›',
+              textAlign: TextAlign.center,
+              style: AppText.caption.copyWith(fontSize: 11),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < anak.length; i++)
+                  Semantics(
+                    button: true,
+                    label: 'Kartu ${anak[i].namaDepan}',
+                    selected: i == _index,
+                    child: GestureDetector(
+                      onTap: () => _controller.animateToPage(i,
+                          duration: const Duration(milliseconds: 260), curve: Curves.easeOut),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: i == _index ? AppColors.primary : AppColors.border,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+        const SizedBox(height: AppSpacing.gapMd),
+        if (nx != null)
+          KartuJadwalBerikutnya(jadwal: nx, onTap: () => widget.onTabChange?.call(1)),
+        if (anak.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.gapMd),
+          Row(
+            children: [
+              const Expanded(child: SectionTitle('Kunjungan terakhir')),
+              Text(anak[_index.clamp(0, anak.length - 1)].namaDepan, style: AppText.caption),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.gapXs),
+          _KunjunganTerakhir(balita: anak[_index.clamp(0, anak.length - 1)]),
+        ],
       ],
     );
   }
 }
 
-String _num(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
-
-/// Kartu anak â€” header oranye dengan maskot, diikuti ringkasan BB/TB.
-class _ChildCard extends StatelessWidget {
-  final ChildRecord child;
-  final VoidCallback onChart;
-
-  const _ChildCard({required this.child, required this.onChart});
+class _KunjunganTerakhir extends StatelessWidget {
+  final Balita balita;
+  const _KunjunganTerakhir({required this.balita});
 
   @override
   Widget build(BuildContext context) {
+    final app = context.app;
+    final v = app.terakhir(balita.id);
+    final pv = app.sebelumnya(balita.id);
+    if (v == null) {
+      return AppCard(padding: const EdgeInsets.all(14), child: Text('Belum ada kunjungan.', style: AppText.caption));
+    }
+    final d = pv == null ? 0.0 : v.berat - pv.berat;
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      onTap: () => bukaPerkembangan(context, balita.id),
+      child: Row(
+        children: [
+          Container(
+            width: 10,
+            height: 10,
+            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${fPendek(v.tanggal)}  ·  ${v.umurBulan} bulan',
+                  style: AppText.caption.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'BB ${n1(v.berat)} kg  ·  TB ${n1(v.tinggi)} cm'
+                  '${v.lingkarLengan == null ? '' : '  ·  LiLA ${n1(v.lingkarLengan!)} cm'}',
+                  style: AppText.caption.copyWith(fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          if (pv != null)
+            Text(
+              d > 0.05 ? '↑ ${n1(d)} kg' : d < -0.05 ? '↓ ${n1(-d)} kg' : 'tetap',
+              style: AppText.caption.copyWith(
+                fontWeight: FontWeight.w700,
+                color: d < -0.05 ? AppColors.statusUnder : AppColors.statusNormal,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kartu anak: header oranye dengan maskot, diikuti ringkasan BB/TB.
+class _ChildCard extends StatelessWidget {
+  final Balita balita;
+  final VoidCallback onChart;
+
+  const _ChildCard({required this.balita, required this.onChart});
+
+  @override
+  Widget build(BuildContext context) {
+    final app = context.app;
+    final v = app.terakhir(balita.id);
+    final ok = v == null || v.terberat.normal;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -230,7 +218,7 @@ class _ChildCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        child.name,
+                        balita.nama,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.h3.copyWith(
@@ -243,7 +231,7 @@ class _ChildCard extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              '${child.gender}  Â·  ${child.ageLabel}',
+                              '${balita.jenisKelaminLabel}  ·  ${balita.umurPada(app.hariIni)} bulan',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: AppText.caption.copyWith(
@@ -254,14 +242,14 @@ class _ChildCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          _StatusBadge(child.status),
+                          if (v != null) _StatusBadge(v.ringkas.label, waspada: !ok),
                         ],
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 8),
-                const AppMascot(size: 54),
+                AppMascot(size: 54, mood: ok ? MascotMood.greeting : MascotMood.attention),
               ],
             ),
           ),
@@ -273,7 +261,7 @@ class _ChildCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: _Metric(
-                        value: _num(child.weight),
+                        value: v == null ? '–' : n1(v.berat),
                         unit: 'kg',
                         label: 'BERAT BADAN',
                       ),
@@ -281,7 +269,7 @@ class _ChildCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: _Metric(
-                        value: _num(child.height),
+                        value: v == null ? '–' : n1(v.tinggi),
                         unit: 'cm',
                         label: 'TINGGI BADAN',
                       ),
@@ -289,7 +277,7 @@ class _ChildCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: _Metric(
-                        value: child.lastVisit.split(' ').take(2).join(' '),
+                        value: v == null ? '–' : fPendek(v.tanggal).split(' ').take(2).join(' '),
                         unit: '',
                         label: 'KUNJUNGAN',
                       ),
@@ -308,24 +296,25 @@ class _ChildCard extends StatelessWidget {
 }
 
 class _StatusBadge extends StatelessWidget {
-  final GrowthStatus status;
+  final String label;
+  final bool waspada;
 
-  const _StatusBadge(this.status);
+  const _StatusBadge(this.label, {this.waspada = false});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFE8D6),
+        color: waspada ? AppColors.white : const Color(0xFFFFE8D6),
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       ),
       child: Text(
-        'GIZI ${status.shortLabel.toUpperCase()}',
+        label.toUpperCase(),
         style: AppText.label.copyWith(
           fontSize: 8,
           letterSpacing: 0.3,
-          color: const Color(0xFF9A390B),
+          color: waspada ? AppColors.statusSevere : const Color(0xFF9A390B),
         ),
       ),
     );
@@ -410,76 +399,11 @@ class _ChartButton extends StatelessWidget {
           height: 38,
           child: Center(
             child: Text(
-              'Lihat grafik pertumbuhan  â€º',
+              'Lihat perkembangan  ›',
               style: AppText.button.copyWith(fontSize: 12),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Kartu jadwal posyandu berikutnya.
-class _ScheduleCard extends StatelessWidget {
-  const _ScheduleCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final parts = DemoData.nextSchedule.split(' ');
-    final day = parts.length > 1 ? parts[1] : '';
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
-      decoration: BoxDecoration(
-        color: AppColors.deepOrange,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'KUNJUNGAN BERIKUTNYA',
-                  style: AppText.label.copyWith(
-                    fontSize: 10,
-                    color: const Color(0xFFFFE3CC),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  DemoData.nextSchedule,
-                  style: AppText.h3.copyWith(color: AppColors.white),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  DemoData.posyanduAddress,
-                  style: AppText.caption.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFFFFE9D8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Container(
-            width: 46,
-            height: 46,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.white.withValues(alpha: 0.18),
-            ),
-            child: Text(
-              day,
-              style: AppText.h2.copyWith(color: AppColors.white),
-            ),
-          ),
-        ],
       ),
     );
   }

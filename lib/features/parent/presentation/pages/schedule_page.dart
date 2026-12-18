@@ -1,315 +1,172 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/data/demo_data.dart';
 import '../../../../core/theme/app_layout.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_widgets.dart';
+import '../../../../core/widgets/posy_widgets.dart';
+import '../../../../data/app_state.dart';
 
-/// Jadwal Posyandu — jadwal berikutnya, jadwal mendatang, dan riwayat.
-class SchedulePage extends StatelessWidget {
-  const SchedulePage({super.key});
+/// Jadwal Posyandu untuk orang tua: jadwal berikutnya, mendatang, riwayat.
+class SchedulePage extends StatefulWidget {
+  /// true bila dibuka dari notifikasi (ada tombol kembali).
+  final bool denganKembali;
+  const SchedulePage({super.key, this.denganKembali = false});
+
+  @override
+  State<SchedulePage> createState() => _SchedulePageState();
+}
+
+class _SchedulePageState extends State<SchedulePage> {
+  bool _semua = false;
 
   @override
   Widget build(BuildContext context) {
-    final upcoming = DemoData.schedules;
+    final app = context.app;
+    final mendatang = app.jadwalMendatang;
+    final nx = mendatang.firstOrNull;
+    final sisa = mendatang.skip(1).toList();
+    final lewat = app.jadwalSelesai;
+    final tampil = _semua ? lewat : lewat.take(2).toList();
 
     return AppScaffold(
+      appBar: widget.denganKembali ? const AppBarHeader(title: 'Jadwal Posyandu') : null,
       children: [
-        const PageHeading(
-          title: 'Jadwal posyandu',
-          subtitle: 'Jadwal penimbangan dan penyuluhan',
-        ),
-        const SizedBox(height: AppSpacing.gapMd),
-        _NextScheduleCard(schedule: upcoming.first),
+        if (!widget.denganKembali) ...[
+          const PageHeading(title: 'Jadwal posyandu', subtitle: 'Jadwal penimbangan dan penyuluhan'),
+          const SizedBox(height: AppSpacing.gapMd),
+        ],
+        if (nx != null)
+          KartuJadwalBerikutnya(jadwal: nx, besar: true)
+        else
+          const InfoNote('Belum ada jadwal posyandu berikutnya.'),
         const SizedBox(height: AppSpacing.gapLg),
         Row(
           children: [
             Text('Jadwal mendatang', style: AppText.h3),
             const Spacer(),
-            Text(
-              '${upcoming.length} JADWAL',
-              style: AppText.label.copyWith(
-                fontSize: 10,
-                color: AppColors.textMuted,
-              ),
-            ),
+            Text('${sisa.length} JADWAL', style: AppText.label.copyWith(fontSize: 10, color: AppColors.textMuted)),
           ],
         ),
         const SizedBox(height: AppSpacing.gapSm),
-        ...upcoming.map(
-          (schedule) => Padding(
+        if (sisa.isEmpty) Text('Belum ada jadwal lain.', style: AppText.caption),
+        for (final j in sisa)
+          Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: _UpcomingRow(schedule: schedule),
+            child: _BarisJadwal(jadwal: j),
           ),
-        ),
         const SizedBox(height: AppSpacing.gapMd),
         Text('Riwayat jadwal', style: AppText.h3),
         const SizedBox(height: AppSpacing.gapSm),
-        ...DemoData.pastSchedules.map(
-          (schedule) => Padding(
+        if (lewat.isEmpty) Text('Belum ada jadwal yang lewat.', style: AppText.caption),
+        for (final j in tampil)
+          Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: _PastRow(schedule: schedule),
+            child: _BarisJadwal(jadwal: j, selesai: true),
           ),
-        ),
+        if (lewat.length > 2)
+          Center(
+            child: TextButton(
+              onPressed: () => setState(() => _semua = !_semua),
+              child: Text(_semua ? 'Tampilkan lebih sedikit' : 'Lihat semua riwayat',
+                  style: AppText.bodySm.copyWith(fontWeight: FontWeight.w700, color: AppColors.deepOrange)),
+            ),
+          ),
       ],
     );
   }
 }
 
-/// Kartu oranye jadwal terdekat.
-class _NextScheduleCard extends StatelessWidget {
-  final ScheduleRecord schedule;
-
-  const _NextScheduleCard({required this.schedule});
+/// Kartu oranye jadwal terdekat (beranda dan halaman jadwal orang tua).
+class KartuJadwalBerikutnya extends StatelessWidget {
+  final Jadwal jadwal;
+  final bool besar;
+  final VoidCallback? onTap;
+  const KartuJadwalBerikutnya({super.key, required this.jadwal, this.besar = false, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: AppColors.deepOrange,
+    final app = context.app;
+    final hariIni = samaHari(jadwal.tanggal, app.hariIni);
+    final label = hariIni
+        ? (besar ? 'HARI INI' : 'POSYANDU HARI INI')
+        : (besar ? 'JADWAL BERIKUTNYA' : 'KUNJUNGAN BERIKUTNYA');
+    return Material(
+      color: AppColors.deepOrange,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'JADWAL BERIKUTNYA',
-                  style: AppText.label.copyWith(
-                    fontSize: 10,
-                    color: const Color(0xFFFFE3CC),
-                  ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: AppText.label.copyWith(fontSize: 10, color: const Color(0xFFFFE3CC))),
+                    const SizedBox(height: 4),
+                    Text(fPanjang(jadwal.tanggal), style: AppText.h3.copyWith(color: AppColors.white)),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${jadwal.jamMulai} – ${jadwal.jamSelesai} · ${jadwal.lokasi}',
+                      style: AppText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w500, color: const Color(0xFFFFE9D8)),
+                    ),
+                    if (besar)
+                      Text(
+                        jadwal.kegiatan,
+                        style: AppText.caption.copyWith(fontSize: 11, fontWeight: FontWeight.w500, color: const Color(0xFFFFE9D8)),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  _longDate(schedule.date),
-                  style: AppText.h3.copyWith(color: AppColors.white),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${_timeRange(schedule.time)}  ·  ${schedule.place}',
-                  style: AppText.caption.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFFFFE9D8),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                width: besar ? 54 : 46,
+                height: besar ? 54 : 46,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.white.withValues(alpha: 0.18)),
+                child: Text('${jadwal.tanggal.day}', style: AppText.h2.copyWith(color: AppColors.white)),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          Container(
-            width: 46,
-            height: 46,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0xFFFFE3CC),
-            ),
-            child: Text(
-              _day(schedule.date),
-              style: AppText.h2.copyWith(color: const Color(0xFF9A390B)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Baris jadwal mendatang dengan lencana tanggal.
-class _UpcomingRow extends StatelessWidget {
-  final ScheduleRecord schedule;
-
-  const _UpcomingRow({required this.schedule});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 50,
-            decoration: BoxDecoration(
-              color: AppColors.tint,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  _day(schedule.date),
-                  style: AppText.title.copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.deepOrange,
-                    height: 1.1,
-                  ),
-                ),
-                Text(
-                  _month(schedule.date),
-                  style: AppText.label.copyWith(
-                    fontSize: 8,
-                    color: const Color(0xFF9A390B),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _longDate(schedule.date),
-                  style: AppText.caption.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${_timeRange(schedule.time)}  ·  ${schedule.place}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.caption.copyWith(fontSize: 10),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          const _Badge(
-            label: 'TERJADWAL',
-            color: Color(0xFF9A390B),
-            background: Color(0xFFFFE8D6),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Baris riwayat jadwal yang sudah berlangsung.
-class _PastRow extends StatelessWidget {
-  final ScheduleRecord schedule;
-
-  const _PastRow({required this.schedule});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: const BoxDecoration(
-              color: AppColors.statusNormal,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _longDate(schedule.date),
-                  style: AppText.caption.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Sudah dilaksanakan',
-                  style: AppText.caption.copyWith(fontSize: 10),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          const _Badge(
-            label: 'SELESAI',
-            color: AppColors.statusNormal,
-            background: AppColors.statusNormalBg,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  final String label;
-  final Color color;
-  final Color background;
-
-  const _Badge({
-    required this.label,
-    required this.color,
-    required this.background,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-      ),
-      child: Text(
-        label,
-        style: AppText.label.copyWith(
-          fontSize: 8,
-          letterSpacing: 0.3,
-          color: color,
         ),
       ),
     );
   }
 }
 
-const _months = {
-  'Jan': 'Januari',
-  'Feb': 'Februari',
-  'Mar': 'Maret',
-  'Apr': 'April',
-  'Mei': 'Mei',
-  'Jun': 'Juni',
-  'Jul': 'Juli',
-  'Agu': 'Agustus',
-  'Sep': 'September',
-  'Okt': 'Oktober',
-  'Nov': 'November',
-  'Des': 'Desember',
-};
+class _BarisJadwal extends StatelessWidget {
+  final Jadwal jadwal;
+  final bool selesai;
+  const _BarisJadwal({required this.jadwal, this.selesai = false});
 
-String _longDate(String date) {
-  final parts = date.split(' ');
-  if (parts.length < 4) return date;
-  return '${parts[0]} ${parts[1]} ${_months[parts[2]] ?? parts[2]} ${parts[3]}';
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          LencanaTanggal(jadwal.tanggal, selesai: selesai),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(fPanjang(jadwal.tanggal), style: AppText.title.copyWith(fontSize: 14)),
+                const SizedBox(height: 2),
+                Text(
+                  selesai ? 'Sudah dilaksanakan' : '${jadwal.jamMulai} – ${jadwal.jamSelesai} · ${jadwal.lokasi}',
+                  style: AppText.caption.copyWith(fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          selesai ? const Lencana.selesai() : const Lencana.terjadwal(),
+        ],
+      ),
+    );
+  }
 }
-
-String _day(String date) {
-  final parts = date.split(' ');
-  return parts.length > 1 ? parts[1] : '';
-}
-
-String _month(String date) {
-  final parts = date.split(' ');
-  return parts.length > 2 ? parts[2].substring(0, 3).toUpperCase() : '';
-}
-
-String _timeRange(String time) => time.replaceAll('–', ' – ');

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
-import '../models/growth_status.dart';
+import '../gizi/status_gizi.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 
@@ -46,10 +46,17 @@ class AppAvatar extends StatelessWidget {
 // ============================================================
 
 class StatusChip extends StatelessWidget {
-  final GrowthStatus status;
+  final String text;
+  final Nada nada;
   final bool compact;
 
-  const StatusChip(this.status, {super.key, this.compact = false});
+  /// Chip bebas, mis. "Belum masuk" atau "Baru".
+  const StatusChip(this.text, this.nada, {super.key, this.compact = false});
+
+  /// Chip label status gizi Permenkes.
+  StatusChip.gizi(LabelGizi label, {super.key, this.compact = false})
+      : text = label.label,
+        nada = label.nada;
 
   @override
   Widget build(BuildContext context) {
@@ -59,15 +66,41 @@ class StatusChip extends StatelessWidget {
         vertical: compact ? 3 : 5,
       ),
       decoration: BoxDecoration(
-        color: status.background,
+        color: nada.background,
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       ),
       child: Text(
-        status.label,
+        text,
         style: AppText.caption.copyWith(
           fontSize: compact ? 11 : 12,
           fontWeight: FontWeight.w700,
-          color: status.color,
+          color: nada.color,
+          height: 1.2,
+        ),
+      ),
+    );
+  }
+}
+
+/// Chip abu-abu netral, mis. "Baru" untuk balita yang belum ditimbang.
+class NeutralChip extends StatelessWidget {
+  final String text;
+  const NeutralChip(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppColors.subtle,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+      ),
+      child: Text(
+        text,
+        style: AppText.caption.copyWith(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textSecondary,
           height: 1.2,
         ),
       ),
@@ -384,25 +417,28 @@ class StatTile extends StatelessWidget {
 class ChildTile extends StatelessWidget {
   final String name;
   final String meta;
-  final GrowthStatus status;
+  final Widget? trailing;
   final VoidCallback? onTap;
+  final bool selected;
 
   const ChildTile({
     super.key,
     required this.name,
     required this.meta,
-    required this.status,
+    this.trailing,
     this.onTap,
+    this.selected = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       onTap: onTap,
+      color: selected ? AppColors.tint : AppColors.surface,
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          AppAvatar(initial: name.substring(0, 1)),
+          AppAvatar(initial: name.isEmpty ? '?' : name.substring(0, 1).toUpperCase()),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -414,8 +450,10 @@ class ChildTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          StatusChip(status, compact: true),
+          if (trailing != null) ...[
+            const SizedBox(width: 8),
+            trailing!,
+          ],
         ],
       ),
     );
@@ -455,6 +493,9 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final String? errorText;
   final int maxLines;
+  final ValueChanged<String>? onChanged;
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   const AppTextField({
     super.key,
@@ -467,6 +508,9 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.errorText,
     this.maxLines = 1,
+    this.onChanged,
+    this.readOnly = false,
+    this.onTap,
   });
 
   @override
@@ -480,6 +524,9 @@ class AppTextField extends StatelessWidget {
           obscureText: obscure,
           keyboardType: keyboardType,
           maxLines: maxLines,
+          onChanged: onChanged,
+          readOnly: readOnly,
+          onTap: onTap,
           style: AppText.bodySm,
           decoration: InputDecoration(
             hintText: hint,
@@ -741,7 +788,7 @@ class AppFab extends StatelessWidget {
 class ZScoreBox extends StatelessWidget {
   final String label;
   final double value;
-  final GrowthStatus status;
+  final LabelGizi status;
 
   const ZScoreBox({
     super.key,
@@ -752,10 +799,11 @@ class ZScoreBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final nada = status.nada;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
       decoration: BoxDecoration(
-        color: status.background,
+        color: nada.background,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       ),
       child: Column(
@@ -770,8 +818,8 @@ class ZScoreBox extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            value.toStringAsFixed(1).replaceAll('.', ','),
-            style: AppText.h3.copyWith(color: status.color),
+            '${value < 0 ? '−' : '+'}${value.abs().toStringAsFixed(1).replaceAll('.', ',')}',
+            style: AppText.h3.copyWith(color: nada.color),
           ),
           const SizedBox(height: 2),
           Text(
@@ -780,7 +828,8 @@ class ZScoreBox extends StatelessWidget {
             style: AppText.caption.copyWith(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: status.color,
+              color: nada.color,
+              height: 1.25,
             ),
           ),
         ],

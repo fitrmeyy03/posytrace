@@ -1,0 +1,237 @@
+rules_version = '2';
+
+// Aturan keamanan Firestore PosyTrace (1 Posyandu: Posyandu Kejora).
+//
+// Peran disimpan di pengguna/{uid}.peran: 'kader', 'bidan', 'orang_tua'.
+// Akun dengan status_akun 'nonaktif' tidak bisa membaca atau mengubah data
+// apa pun selain dokumen akunnya sendiri.
+//
+// Ringkasnya:
+// - Kader  : kelola data orang tua & balita, catat kunjungan, kelola jadwal.
+// - Bidan  : kelola akun kader, tulis artikel, baca semua data balita.
+// - Orang tua: hanya baca data anaknya sendiri, artikel terbit, jadwal,
+//   dan notifikasinya sendiri.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Fungsi bantu ----------
+    function masuk() {
+      return request.auth != null;
+    }
+    function dokSaya() {
+      return /databases/$(database)/documents/pengguna/$(request.auth.uid);
+    }
+    function saya() {
+      return get(dokSaya()).data;
+    }
+    function aktif() {
+      return masuk() && exists(dokSaya()) && saya().status_akun == 'aktif';
+    }
+    function kader() { return aktif() && saya().peran == 'kader'; }
+    function bidan() { return aktif() && saya().peran == 'bidan'; }
+    function ortu() { return aktif() && saya().peran == 'orang_tua'; }
+    function petugas() { return kader() || bidan(); }
+
+    // Hanya kunci tertentu yang boleh berubah pada update.
+    function hanyaUbah(kunci) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(kunci);
+    }
+    function teks(v, min, maks) {
+      return v is string && v.size() >= min && v.size() <= maks;
+    }
+    function tanggal(v) {
+      return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    function jam(v) {
+      return v is string && v.matches('^[0-9]{2}[.:][0-9]{2}$');
+    }
+    function angkaAntara(v, min, maks) {
+      return (v is int || v is float) && v >= min && v <= maks;
+    }
+    function opsionalAngka(m, k, min, maks) {
+      return !(k in m) || m[k] == null || angkaAntara(m[k], min, maks);
+    }
+    function opsionalTeks(m, k) {
+      return !(k in m) || m[k] == null || m[k] is string;
+    }
+
+    // ---------- pengguna ----------
+    match /pengguna/{uid} {
+      // Dokumen sendiri selalu bisa dibaca (untuk cek status saat masuk).
+      allow read: if (masuk() && request.auth.uid == uid) || petugas();
+
+      // Akun dibuat lewat aplikasi: kader membuat akun orang tua,
+      // bidan membuat akun kader. Akun bidan pertama dibuat lewat skrip.
+      allow create: if penggunaBaruSah()
+        && ((kader() && request.resource.data.peran == 'orang_tua')
+          || (bidan() && request.resource.data.peran == 'kader'));
+
+      allow update: if
+        // Pemilik akun: waktu masuk dan selesai ganti sandi.
+        (masuk() && request.auth.uid == uid
+          && resource.data.status_akun == 'aktif'
+          && hanyaUbah(['terakhir_masuk', 'sandi_sementara'])
+          && request.resource.data.sandi_sementara in [false, resource.data.sandi_sementara])
+        // Kader mengubah nama orang tua.
+        || (kader() && resource.data.peran == 'orang_tua'
+          && hanyaUbah(['nama']) && teks(request.resource.data.nama, 1, 80))
+        // Bidan mengubah nama atau status akun kader.
+        || (bidan() && resource.data.peran == 'kader'
+          && hanyaUbah(['nama', 'status_akun'])
+          && teks(request.resource.data.nama, 1, 80)
+          && request.resource.data.status_akun in ['aktif', 'nonaktif']);
+
+      allow delete: if false;
+
+      function penggunaBaruSah() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['nama', 'no_hp', 'peran', 'status_akun', 'sandi_sementara', 'dibuat_pada'])
+          && teks(d.nama, 1, 80)
+          && d.no_hp is string && d.no_hp.matches('^08[0-9]{8,12}$')
+          && d.status_akun == 'aktif'
+          && d.sandi_sementara == true
+          && d.dibuat_pada == request.time;
+      }
+    }
+
+    // ---------- balita ----------
+    // ID dokumen = kode balita, contoh KJR-024.
+    match /balita/{id} {
+      allow read: if petugas()
+        || (ortu() && resource.data.id_orang_tua == request.auth.uid);
+
+      allow create, update: if kader() && balitaSah(id);
+      allow delete: if false;
+
+      function balitaSah(id) {
+        let d = request.resource.data;
+        return id.matches('^KJR-[0-9]{3,}$')
+          && d.keys().hasOnly(['id_orang_tua', 'nama', 'jenis_kelamin', 'tanggal_lahir', 'dibuat_pada'])
+          && d.id_orang_tua is string
+          && get(/databases/$(database)/documents/pengguna/$(d.id_orang_tua)).data.peran == 'orang_tua'
+          && teks(d.nama, 1, 80)
+          && d.jenis_kelamin in ['L', 'P']
+          && tanggal(d.tanggal_lahir);
+      }
+    }
+
+    // ---------- kunjungan (hasil penimbangan) ----------
+    match /kunjungan/{id} {
+      allow read: if petugas()
+        || (ortu() && resource.data.id_orang_tua == request.auth.uid);
+
+      allow create, update: if kader() && kunjunganSah();
+      allow delete: if false;
+
+      function kunjunganSah() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['id_balita', 'id_orang_tua', 'id_kader', 'id_jadwal', 'tanggal_ukur',
+            'umur_bulan', 'berat_badan', 'tinggi_badan', 'lingkar_kepala', 'lingkar_lengan',
+            'zscore_bbu', 'zscore_tbu', 'zscore_bbtb', 'status_bbu', 'status_tbu', 'status_bbtb',
+            'dibuat_pada'])
+          && d.id_kader == request.auth.uid
+          && d.id_balita is string
+          && get(/databases/$(database)/documents/balita/$(d.id_balita)).data.id_orang_tua == d.id_orang_tua
+          && (d.id_jadwal == null || d.id_jadwal is string)
+          && tanggal(d.tanggal_ukur)
+          && d.umur_bulan is int && d.umur_bulan >= 0 && d.umur_bulan <= 60
+          && angkaAntara(d.berat_badan, 0.5, 30)
+          && angkaAntara(d.tinggi_badan, 40, 125)
+          && opsionalAngka(d, 'lingkar_kepala', 25, 60)
+          && opsionalAngka(d, 'lingkar_lengan', 7, 25)
+          && angkaAntara(d.zscore_bbu, -10, 10)
+          && angkaAntara(d.zscore_tbu, -10, 10)
+          && angkaAntara(d.zscore_bbtb, -10, 10)
+          && d.status_bbu is string && d.status_tbu is string && d.status_bbtb is string;
+      }
+    }
+
+    // ---------- jadwal (dikelola kader) ----------
+    match /jadwal/{id} {
+      allow read: if aktif();
+      allow create, update: if kader() && jadwalSah();
+      allow delete: if kader();
+
+      function jadwalSah() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['id_kader', 'tanggal', 'jam_mulai', 'jam_selesai', 'lokasi',
+            'kegiatan', 'pengingat_terkirim', 'dibuat_pada'])
+          && d.id_kader is string
+          && tanggal(d.tanggal)
+          && jam(d.jam_mulai) && jam(d.jam_selesai)
+          && teks(d.lokasi, 1, 120)
+          && teks(d.kegiatan, 1, 120)
+          && d.pengingat_terkirim is bool;
+      }
+    }
+
+    // ---------- artikel (ditulis bidan) ----------
+    match /artikel/{id} {
+      allow read: if bidan()
+        || ((kader() || ortu()) && resource.data.status == 'terbit');
+
+      allow create: if bidan() && artikelSah() && request.resource.data.dibaca == 0;
+      allow update: if (bidan() && artikelSah()
+          && request.resource.data.dibaca == resource.data.dibaca)
+        // Orang tua menambah hitungan "dibaca" satu per satu.
+        || (ortu() && resource.data.status == 'terbit'
+          && hanyaUbah(['dibaca'])
+          && request.resource.data.dibaca == resource.data.dibaca + 1);
+      allow delete: if bidan();
+
+      function artikelSah() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['id_bidan', 'nama_penulis', 'judul', 'kategori', 'isi', 'gambar_sampul',
+            'status', 'tanggal_terbit', 'dibaca', 'dibuat_pada'])
+          && d.id_bidan is string
+          && teks(d.nama_penulis, 1, 80)
+          && teks(d.judul, 1, 150)
+          && d.kategori in ['Gizi', 'PMT', 'Imunisasi', 'Stimulasi']
+          && teks(d.isi, 0, 50000)
+          // Sampul dipilih dari template bawaan aplikasi, disimpan sebagai 'asset:<id>'.
+          && (d.gambar_sampul == null || (d.gambar_sampul is string && d.gambar_sampul.matches('^asset:[a-z0-9-]{1,40}$')))
+          && d.status in ['terbit', 'draf']
+          && (d.status == 'draf' || d.tanggal_terbit is timestamp)
+          && d.dibaca is int;
+      }
+    }
+
+    // ---------- notifikasi ----------
+    match /notifikasi/{id} {
+      allow read, delete: if masuk() && resource.data.id_penerima == request.auth.uid;
+      allow update: if masuk() && resource.data.id_penerima == request.auth.uid
+        && hanyaUbah(['sudah_dibaca']) && request.resource.data.sudah_dibaca == true;
+
+      allow create: if notifSah() && (
+        // Kader: peringatan gizi buruk dan jadwal baru.
+        (kader() && request.resource.data.jenis in ['gizi_buruk', 'jadwal_baru'])
+        // Bidan: artikel baru terbit.
+        || (bidan() && request.resource.data.jenis == 'artikel_baru')
+        // Orang tua: pengingat H-1 untuk dirinya sendiri, dibuat HP-nya
+        // (paket Spark tanpa server). ID-nya tetap supaya tidak dobel.
+        || (ortu() && request.resource.data.jenis == 'pengingat_jadwal'
+          && request.resource.data.id_penerima == request.auth.uid
+          && id == 'pengingat_' + request.resource.data.id_jadwal + '_' + request.auth.uid)
+      );
+
+      function notifSah() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['id_penerima', 'jenis', 'id_kunjungan', 'id_jadwal', 'id_artikel',
+            'judul', 'pesan', 'sudah_dibaca', 'dibuat_pada'])
+          && d.id_penerima is string
+          && exists(/databases/$(database)/documents/pengguna/$(d.id_penerima))
+          && opsionalTeks(d, 'id_kunjungan') && opsionalTeks(d, 'id_jadwal') && opsionalTeks(d, 'id_artikel')
+          && teks(d.judul, 1, 150)
+          && teks(d.pesan, 0, 500)
+          && d.sudah_dibaca == false;
+      }
+    }
+
+    // ---------- pengaturan aplikasi ----------
+    // Hanya diubah lewat Firebase console atau skrip (Admin SDK).
+    match /pengaturan/{id} {
+      allow read: if masuk();
+      allow write: if false;
+    }
+  }
+}

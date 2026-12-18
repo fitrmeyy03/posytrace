@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/models/user_role.dart';
 import '../../../../features/shared/presentation/pages/profile_page.dart';
 import '../../../../core/widgets/app_widgets.dart';
 import 'midwife_articles_page.dart';
 import 'midwife_dashboard_page.dart';
-import 'surveillance_page.dart';
+import '../../../kader/presentation/pages/children_page.dart';
 
-/// Shell Bidan â€” 4 menu bawah: Beranda, Balita, Artikel, Profil.
+/// Shell Bidan: 4 menu bawah: Beranda, Balita, Artikel, Profil.
 class MidwifeMainShell extends StatefulWidget {
   const MidwifeMainShell({super.key});
 
@@ -22,9 +21,9 @@ class _MidwifeMainShellState extends State<MidwifeMainShell> {
 
   late final List<Widget> _pages = [
     MidwifeDashboardPage(onTabChange: _switchTab),
-    const SurveillancePage(),
+    const ChildrenPage(judul: 'Pantauan Balita'),
     const MidwifeArticlesPage(),
-    const ProfilePage(role: UserRole.bidan),
+    const ProfilePage(),
   ];
 
   static const _items = [

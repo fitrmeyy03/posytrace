@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/data/demo_data.dart';
+import '../../../../data/app_state.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/app_mascot.dart';
 import '../../../../core/widgets/app_widgets.dart';
@@ -28,77 +28,43 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _submit() {
-    final phone = _phone.text.replaceAll(RegExp(r'\D'), '');
+  bool _memuat = false;
+  String? _galat;
+
+  Future<void> _submit() async {
+    final phone = normalisasiHp(_phone.text);
     setState(() {
-      _phoneError = phone.length < 10 ? 'Nomor HP minimal 10 digit' : null;
+      _phoneError = hpValid(phone) ? null : 'Nomor HP diawali 08, 10–14 digit';
       _passwordError =
           _password.text.length < 6 ? 'Kata sandi minimal 6 karakter' : null;
+      _galat = null;
     });
     if (_phoneError != null || _passwordError != null) return;
     FocusScope.of(context).unfocus();
-    _chooseRole();
+    setState(() => _memuat = true);
+    final app = context.appBaca;
+    try {
+      final saya = await app.masuk(phone, _password.text);
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(
+        context,
+        saya.sandiSementara ? '/ganti-sandi-wajib' : app.ruteBeranda,
+      );
+    } on PesanGagal catch (e) {
+      if (mounted) setState(() => _galat = e.pesan);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _galat = 'Gagal masuk. Periksa koneksi internet lalu coba lagi.');
+      }
+    } finally {
+      if (mounted) setState(() => _memuat = false);
+    }
   }
 
-  /// Tanpa backend, peran dipilih setelah login agar semua layar bisa dibuka.
-  Future<void> _chooseRole() async {
-    final role = await showModalBottomSheet<String>(
-      context: context,
-      builder: (context) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text('Masuk sebagai', style: AppText.h2),
-            const SizedBox(height: 4),
-            Text(
-              'Pilih peran akun untuk melanjutkan.',
-              style: AppText.caption,
-            ),
-            const SizedBox(height: 12),
-            _RoleOption(
-              title: 'Kader',
-              subtitle: 'Pencatatan kunjungan & data balita',
-              icon: Icons.assignment_ind_outlined,
-              onTap: () => Navigator.pop(context, 'kader'),
-            ),
-            const SizedBox(height: 8),
-            _RoleOption(
-              title: 'Bidan',
-              subtitle: 'Pemantauan lintas posyandu & artikel',
-              icon: Icons.medical_services_outlined,
-              onTap: () => Navigator.pop(context, 'bidan'),
-            ),
-            const SizedBox(height: 8),
-            _RoleOption(
-              title: 'Orang Tua',
-              subtitle: 'Pantau grafik anak & baca edukasi',
-              icon: Icons.family_restroom_rounded,
-              onTap: () => Navigator.pop(context, 'orangtua'),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted || role == null) return;
-    final route = switch (role) {
-      'kader' => '/kader-home',
-      'bidan' => '/midwife-home',
-      _ => '/home',
-    };
-    Navigator.pushReplacementNamed(context, route);
+  void _isiContoh(String hp) {
+    _phone.text = fHp(hp);
+    _password.text = 'posytrace';
+    _submit();
   }
 
   @override
@@ -134,7 +100,7 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(height: 2),
             Center(
               child: Text(
-                DemoData.posyanduName,
+                context.app.namaPosyandu,
                 style: AppText.caption.copyWith(
                   fontWeight: FontWeight.w600,
                   color: AppColors.deepOrange,
@@ -169,77 +135,82 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
             const SizedBox(height: 20),
-            AppButton('Masuk', expanded: true, onPressed: _submit),
+            if (_galat != null) ...[
+              Text(_galat!,
+                  style: AppText.caption.copyWith(color: AppColors.danger)),
+              const SizedBox(height: 10),
+            ],
+            AppButton(_memuat ? 'Memeriksa…' : 'Masuk',
+                expanded: true, onPressed: _memuat ? null : _submit),
             const SizedBox(height: 14),
             RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
                 style: AppText.caption,
                 children: const [
-                  TextSpan(text: 'Lupa kata sandi? Minta reset ke '),
+                  TextSpan(text: 'Lupa kata sandi? Orang tua minta reset ke '),
                   TextSpan(
-                    text: 'kader posyandu',
+                    text: 'kader',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.deepOrange,
                     ),
                   ),
-                  TextSpan(text: ' Anda.'),
+                  TextSpan(text: ', kader minta ke '),
+                  TextSpan(
+                    text: 'bidan',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.deepOrange,
+                    ),
+                  ),
+                  TextSpan(text: '.'),
                 ],
               ),
             ),
             const SizedBox(height: 18),
             const InfoNote(
-              'Akun dibuatkan oleh kader atau bidan posyandu — tidak ada pendaftaran mandiri.',
+              'Akun dibuatkan oleh kader atau bidan posyandu, tidak ada pendaftaran mandiri.',
             ),
+            if (context.app.modeContoh) ...[
+              const SizedBox(height: 18),
+              AppCard(
+                color: AppColors.subtle,
+                shadow: false,
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Mode contoh', style: AppText.title),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Aplikasi belum tersambung ke Firebase. Data yang tampil '
+                      'adalah data contoh dan hilang saat aplikasi ditutup. '
+                      'Kata sandi semua akun contoh: posytrace.',
+                      style: AppText.caption.copyWith(height: 1.45),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final (label, hp) in const [
+                          ('Kader', '081234567890'),
+                          ('Orang Tua', '081398765432'),
+                          ('Bidan', '081211112222'),
+                        ])
+                          ActionChip(
+                            label: Text('Masuk sebagai $label'),
+                            onPressed: _memuat ? null : () => _isiContoh(hp),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _RoleOption extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _RoleOption({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.tint,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, size: 20, color: AppColors.deepOrange),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppText.title),
-                Text(subtitle, style: AppText.caption),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-        ],
       ),
     );
   }
